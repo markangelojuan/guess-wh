@@ -1,5 +1,8 @@
 import { create } from 'zustand'
-import { C2S, S2C, type RoomSettings, type RoomSnapshot } from '@guess-wh/shared'
+import {
+  C2S, S2C,
+  type FeedEntry, type RoomSettings, type RoomSnapshot, type Setup, type TurnPrivate,
+} from '@guess-wh/shared'
 import { socket } from '../socket'
 import { clearSession, loadSession, saveSession, type Session } from './session'
 
@@ -19,12 +22,20 @@ interface GameState {
   session: Session | null
   connected: boolean
   notice: string | null
+  clockOffset: number // serverTime - clientTime, in ms
+  feed: FeedEntry[]
+  turnPrivate: TurnPrivate | null // setter-only data for the current turn
+  closeHint: boolean // "so close!" flash
 
   create: (nickname: string, avatar: string) => Promise<EnterAck>
   join: (code: string, nickname: string, avatar: string) => Promise<EnterAck>
   updateSettings: (settings: RoomSettings) => Promise<Ack>
   kick: (playerId: string) => Promise<Ack>
   close: () => Promise<Ack>
+  start: () => Promise<Ack>
+  skipCard: () => Promise<Ack>
+  submitSetup: (setup: Setup) => Promise<Ack>
+  submitGuess: (text: string) => Promise<Ack>
   leave: () => void
   dismissNotice: () => void
 }
@@ -45,6 +56,10 @@ export const useGame = create<GameState>((set) => {
     session: loadSession(),
     connected: socket.connected,
     notice: null,
+    clockOffset: 0,
+    feed: [],
+    turnPrivate: null,
+    closeHint: false,
 
     create: (nickname, avatar) => enter(C2S.ROOM_CREATE, { nickname, avatar }),
     join: (code, nickname, avatar) =>
@@ -53,10 +68,14 @@ export const useGame = create<GameState>((set) => {
     updateSettings: (settings) => emitAck(C2S.SETTINGS_UPDATE, settings),
     kick: (playerId) => emitAck(C2S.ROOM_KICK, { playerId }),
     close: () => emitAck(C2S.ROOM_CLOSE),
+    start: () => emitAck(C2S.GAME_START),
+    skipCard: () => emitAck(C2S.CARD_SKIP),
+    submitSetup: (setup) => emitAck(C2S.TURN_SUBMIT_SETUP, setup),
+    submitGuess: (text) => emitAck(C2S.GUESS_SUBMIT, text),
 
     leave: () => {
       clearSession()
-      set({ session: null, snapshot: null })
+      set({ session: null, snapshot: null, feed: [], turnPrivate: null })
       // Dropping the socket makes the server start the seat's grace timer.
       // Replace with a dedicated room:leave event later.
       socket.disconnect()
@@ -69,11 +88,31 @@ export const useGame = create<GameState>((set) => {
 
 function resetWithNotice(notice: string) {
   clearSession()
-  useGame.setState({ session: null, snapshot: null, notice })
+  useGame.setState({ session: null, snapshot: null, feed: [], turnPrivate: null, notice })
 }
 
 socket.on(S2C.ROOM_STATE, (snapshot: RoomSnapshot) => {
-  useGame.setState({ snapshot })
+  useGame.setState({
+    snapshot,
+    clockOffset: snapshot.serverNow - Date.now(),
+    // A new turn starts at TURN_DEAL: wipe the previous turn's feed and private data
+    ...(snapshot.phase === 'TURN_DEAL' || snapshot.phase === 'LOBBY'
+      ? { feed: [], turnPrivate: null, closeHint: false }
+      : {}),
+  })
+})
+
+socket.on(S2C.TURN_DEALT, (data: TurnPrivate) => {
+  useGame.setState({ turnPrivate: data })
+})
+
+socket.on(S2C.FEED_ENTRY, (entry: FeedEntry) => {
+  useGame.setState((s) => ({ feed: [...s.feed, entry].slice(-200) }))
+})
+
+socket.on(S2C.GUESS_CLOSE, () => {
+  useGame.setState({ closeHint: true })
+  setTimeout(() => useGame.setState({ closeHint: false }), 2000)
 })
 
 socket.on(S2C.ROOM_KICKED, () => resetWithNotice('You were kicked from the room'))

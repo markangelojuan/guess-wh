@@ -3,6 +3,9 @@ import { Link, useParams } from 'react-router-dom'
 import Lobby from '../components/Lobby'
 import ProfileForm from '../components/ProfileForm'
 import { useGame } from '../store/game'
+import CardPrep from '../components/CardPrep'
+import Podium from '../components/Podium'
+import Game from '../components/Game'
 
 export default function Room() {
   const { code = '' } = useParams()
@@ -13,9 +16,18 @@ export default function Room() {
   const upper = code.toUpperCase()
 
   // 1. We're in this room
+    // 1. We're in this room
   if (snapshot && snapshot.code === upper) {
-    // Later: switch on snapshot.phase to render CardPrep, Game, Podium...
-    return <Lobby snapshot={snapshot} />
+    switch (snapshot.phase) {
+      case 'LOBBY':
+        return <Lobby snapshot={snapshot} />
+      case 'CARD_PREP':
+        return <CardPrep snapshot={snapshot} />
+      case 'PODIUM':
+        return <Podium snapshot={snapshot} />
+      default:
+        return <Game snapshot={snapshot} />
+    }
   }
 
   // 2. We have a seat for this room and are waiting for the server

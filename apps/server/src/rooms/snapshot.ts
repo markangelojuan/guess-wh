@@ -1,7 +1,34 @@
-import type { RoomSnapshot } from '@guess-wh/shared'
-import type { Room } from './types'
+import type { PublicTurn, RoomSnapshot } from "@guess-wh/shared";
+import type { Room } from "./types";
 
-// Strips secrets (token, socketId, timers) before anything goes to clients
+function toPublicTurn(room: Room): PublicTurn | undefined {
+  const t = room.turn;
+  if (!t) return undefined;
+
+  const pub: PublicTurn = {
+    index: t.index,
+    round: t.round,
+    totalTurns: room.schedule.length,
+    setterId: t.setterId,
+    mode: t.mode,
+    solvedIds: [...t.solved.keys()],
+  };
+
+  const visible = room.phase === "GUESSING" || room.phase === "REVEAL";
+  if (visible && t.answer) {
+    pub.clue = t.clue;
+    pub.wordLengths = t.wordLengths;
+  }
+  if (room.phase === "GUESSING" && t.answer) {
+    const letters = Array.from(t.answer.replace(/\s+/g, ""));
+    pub.revealedLetters = Object.fromEntries(
+      [...t.revealed].map((i) => [i, letters[i].toUpperCase()]),
+    );
+  }
+  return pub;
+}
+
+// Strips secrets (tokens, socket ids, timers, the answer) before anything goes to clients
 export function toSnapshot(room: Room): RoomSnapshot {
   return {
     code: room.code,
@@ -14,5 +41,9 @@ export function toSnapshot(room: Room): RoomSnapshot {
         isHost: p.id === room.hostId,
       }),
     ),
-  }
+    turn: toPublicTurn(room),
+    result: room.result ?? undefined, // only set during REVEAL
+    endsAt: room.endsAt ?? undefined,
+    serverNow: Date.now(),
+  };
 }

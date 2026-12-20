@@ -17,6 +17,7 @@ export interface Player {
   connected: boolean
   score: number
   hasCard: boolean // WHO card prepared
+  cardDone: boolean // pressed ready or skip during CARD_PREP
   whoUsed: boolean
 }
 
@@ -30,22 +31,32 @@ export interface RoomSettings {
 export interface PublicTurn {
   index: number
   round: number
+  totalTurns: number
   setterId: string
-  mode: Mode | null // null until the setter has chosen
+  mode: Mode // the dealt type is public, the answer never is
+  solvedIds: string[]
   clue?: string
   wordLengths?: number[] // blanks, one number per word
-  revealedLetters?: Record<number, string> // position -> letter, hint unlocks
+  // index into the answer's letters (spaces excluded) -> letter
+  revealedLetters?: Record<number, string>
   photoUrl?: string // only the currently unlocked stage
   photoStage?: number
   mapPin?: { lat: number; lng: number }
   whenPrecision?: WhenPrecision
 }
 
+
 export interface TurnResult {
   answer: string // full answer shown at reveal
   fullPhotoUrl?: string
   solvedBy: string[]
   deltas: Record<string, number> // playerId -> points gained this turn
+  setterTimedOut?: boolean
+}
+
+export interface TurnPrivate {
+  mode: Mode
+  words?: string[] // WHAT: three options to choose from
 }
 
 export interface FeedEntry {
@@ -64,4 +75,5 @@ export interface RoomSnapshot {
   turn?: PublicTurn
   result?: TurnResult
   endsAt?: number // server timestamp (ms) when the current phase ends
+  serverNow: number // server clock at send time, used to correct client clock skew
 }

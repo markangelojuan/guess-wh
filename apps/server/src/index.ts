@@ -1,12 +1,11 @@
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
 import { Server, type Socket } from 'socket.io'
-import {
-  C2S, S2C, createSchema, joinSchema,
-} from '@guess-wh/shared'
+import { C2S, S2C, createSchema, joinSchema } from '@guess-wh/shared'
+import { GameEngine } from './game/GameEngine'
 import { RoomManager } from './rooms/RoomManager'
 import { toSnapshot } from './rooms/snapshot'
-import type { Room, ServerPlayer } from './rooms/types'
+import type { Result, Room, ServerPlayer } from './rooms/types'
 
 const PORT = Number(process.env.PORT ?? 3001)
 
@@ -26,7 +25,18 @@ const broadcast = (room: Room) => {
   io.to(room.code).emit(S2C.ROOM_STATE, toSnapshot(room))
 }
 
-function context(socket: Socket): { room: Room; player: ServerPlayer } | null {
+const engine = new GameEngine({
+  broadcast,
+  toPlayer: (room, playerId, event, data) => {
+    const sid = room.players.get(playerId)?.socketId
+    if (sid) io.to(sid).emit(event, data)
+  },
+  toRoom: (room, event, data) => io.to(room.code).emit(event, data),
+})
+
+type Ctx = { room: Room; player: ServerPlayer }
+
+function context(socket: Socket): Ctx | null {
   const room = rooms.get(socket.data.roomCode ?? '')
   const player = room?.players.get(socket.data.playerId ?? '')
   return room && player ? { room, player } : null
@@ -36,6 +46,15 @@ function attach(socket: Socket, room: Room, player: ServerPlayer) {
   socket.data.roomCode = room.code
   socket.data.playerId = player.id
   socket.join(room.code)
+}
+
+// Shortcut for events that need an existing room context and return a Result
+function handle(socket: Socket, event: string, fn: (ctx: Ctx, payload: unknown) => Result<object>) {
+  socket.on(event, (payload, cb) => {
+    const ctx = context(socket)
+    if (!ctx) return reply(cb, { ok: false, error: 'Not in a room' })
+    reply(cb, fn(ctx, payload))
+  })
 }
 
 io.on('connection', (socket) => {
@@ -75,6 +94,8 @@ io.on('connection', (socket) => {
     attach(socket, res.room, res.player)
     reply(cb, { ok: true, code: res.room.code, playerId: res.player.id, token: res.player.token })
     broadcast(res.room)
+    engine.resendPrivate(res.room, res.player.id)
+    engine.onRosterChange(res.room)
   })
 
   socket.on(C2S.SETTINGS_UPDATE, (payload, cb) => {
@@ -101,7 +122,7 @@ io.on('connection', (socket) => {
       if (targetSocket) targetSocket.data = {}
     }
     reply(cb, { ok: true })
-    broadcast(ctx.room)
+    engine.onRosterChange(ctx.room)
   })
 
   socket.on(C2S.ROOM_CLOSE, (_payload, cb) => {
@@ -115,15 +136,27 @@ io.on('connection', (socket) => {
     reply(cb, { ok: true })
   })
 
+  // ---- game events ----
+  handle(socket, C2S.GAME_START, ({ room, player }) => engine.start(room, player.id))
+  handle(socket, C2S.CARD_READY, ({ room, player }) => engine.finishCard(room, player.id, true))
+  handle(socket, C2S.CARD_SKIP, ({ room, player }) => engine.finishCard(room, player.id, false))
+  handle(socket, C2S.TURN_SUBMIT_SETUP, ({ room, player }, p) =>
+    engine.submitSetup(room, player.id, p))
+  handle(socket, C2S.GUESS_SUBMIT, ({ room, player }, p) =>
+    engine.submitGuess(room, player.id, p))
+
   socket.on('disconnect', () => {
     const ctx = context(socket)
     if (!ctx) return
     const { room, player } = ctx
 
+    // Ignore a stale socket whose player already rejoined on a newer one
+    if (player.socketId !== socket.id) return
+
     rooms.markDisconnected(player, () => {
-      if (rooms.removePlayer(room, player.id)) broadcast(room)
+      if (rooms.removePlayer(room, player.id)) engine.onRosterChange(room)
     })
-    broadcast(room)
+    engine.onRosterChange(room)
   })
 })
 

@@ -34,14 +34,16 @@ export const SCORING = {
   SETTER_MAX: 300,
   SETTER_IDEAL_MIN: 0.3, // solve ratio band that earns full points
   SETTER_IDEAL_MAX: 0.7,
-  SETTER_PENALTY_NOBODY_SOLVED: -50,
+  SETTER_PENALTY_NOBODY_SOLVED: -50, // too hard
+  SETTER_PENALTY_TOO_EASY: -50, // reached when everyone solves it
   SETTER_PENALTY_TIMEOUT: -100,
+  BANDS_MIN_GUESSERS: 3, // below this, ratios are meaningless
   WHEN_PARTIAL_CREDIT: true,
 } as const
 
 export const MATCHING = {
   CLOSE_MAX_DISTANCE: 1, // edit distance that triggers "so close!"
-  CLOSE_MIN_LENGTH: 5,
+  CLOSE_MIN_LENGTH: 4,
 } as const
 
 // Letters (any language) and spaces only

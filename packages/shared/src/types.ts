@@ -1,1 +1,67 @@
-export {}
+export const PHASES = [
+  'LOBBY', 'CARD_PREP', 'TURN_DEAL', 'SETUP',
+  'GUESSING', 'REVEAL', 'PODIUM',
+] as const
+export type Phase = (typeof PHASES)[number]
+
+export const MODES = ['WHO', 'WHAT', 'WHERE', 'WHEN'] as const
+export type Mode = (typeof MODES)[number]
+
+export type WhenPrecision = 'year' | 'month' | 'day'
+
+export interface Player {
+  id: string
+  nickname: string
+  avatar: string
+  isHost: boolean
+  connected: boolean
+  score: number
+  hasCard: boolean // WHO card prepared
+  whoUsed: boolean
+}
+
+export interface RoomSettings {
+  rounds: number
+  setupSeconds: number
+  guessSeconds: number
+}
+
+// What guessers are allowed to see during a turn (never the answer)
+export interface PublicTurn {
+  index: number
+  round: number
+  setterId: string
+  mode: Mode | null // null until the setter has chosen
+  clue?: string
+  wordLengths?: number[] // blanks, one number per word
+  revealedLetters?: Record<number, string> // position -> letter, hint unlocks
+  photoUrl?: string // only the currently unlocked stage
+  photoStage?: number
+  mapPin?: { lat: number; lng: number }
+  whenPrecision?: WhenPrecision
+}
+
+export interface TurnResult {
+  answer: string // full answer shown at reveal
+  fullPhotoUrl?: string
+  solvedBy: string[]
+  deltas: Record<string, number> // playerId -> points gained this turn
+}
+
+export interface FeedEntry {
+  id: string
+  playerId: string
+  kind: 'guess' | 'correct' | 'system'
+  text?: string // omitted for 'correct'
+}
+
+export interface RoomSnapshot {
+  code: string
+  phase: Phase
+  settings: RoomSettings
+  players: Player[]
+  turnOrder: string[]
+  turn?: PublicTurn
+  result?: TurnResult
+  endsAt?: number // server timestamp (ms) when the current phase ends
+}

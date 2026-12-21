@@ -25,6 +25,10 @@ function toPublicTurn(room: Room): PublicTurn | undefined {
       [...t.revealed].map((i) => [i, letters[i].toUpperCase()]),
     );
   }
+  if (visible && t.answer && t.mode === "WHEN") {
+    pub.whenPrecision = t.precision;
+  }
+
   return pub;
 }
 

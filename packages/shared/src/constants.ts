@@ -48,3 +48,10 @@ export const MATCHING = {
 
 // Letters (any language) and spaces only
 export const ANSWER_CHARS_REGEX = /^[\p{L} ]+$/u
+
+export const WHEN = {
+  YEAR_MIN: 1000,
+  // distance at which closeness hits 0, in years / months / days
+  ZERO_AT: { year: 10, month: 24, day: 365 },
+  SOLVED_MIN_CLOSENESS: 0.5,
+} as const

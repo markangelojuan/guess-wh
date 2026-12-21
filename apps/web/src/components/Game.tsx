@@ -1,24 +1,28 @@
-import type { RoomSnapshot } from '@guess-wh/shared'
-import { useGame } from '../store/game'
-import GuessPanel from './GuessPanel'
-import Reveal from './Reveal'
-import Scoreboard from './Scoreboard'
-import SetupWhat from './SetupWhat'
-import Timer from './Timer'
+import type { RoomSnapshot } from "@guess-wh/shared";
+import { useGame } from "../store/game";
+import GuessPanel from "./GuessPanel";
+import Reveal from "./Reveal";
+import Scoreboard from "./Scoreboard";
+import SetupWhat from "./SetupWhat";
+import Timer from "./Timer";
+import GuessWhen from "./GuessWhen";
+import SetupWhen from "./SetupWhen";
 
 export default function Game({ snapshot }: { snapshot: RoomSnapshot }) {
-  const session = useGame((s) => s.session)
-  const turn = snapshot.turn
-  if (!turn) return <p className="p-6 text-center text-slate-400">Loading…</p>
+  const session = useGame((s) => s.session);
+  const turn = snapshot.turn;
+  if (!turn) return <p className="p-6 text-center text-slate-400">Loading…</p>;
 
-  const { phase, settings } = snapshot
-  const setter = snapshot.players.find((p) => p.id === turn.setterId)
-  const isSetter = turn.setterId === session?.playerId
+  const { phase, settings } = snapshot;
+  const setter = snapshot.players.find((p) => p.id === turn.setterId);
+  const isSetter = turn.setterId === session?.playerId;
 
   const totalSeconds =
-    phase === 'SETUP' ? settings.setupSeconds
-    : phase === 'GUESSING' ? settings.guessSeconds
-    : undefined
+    phase === "SETUP"
+      ? settings.setupSeconds
+      : phase === "GUESSING"
+        ? settings.guessSeconds
+        : undefined;
 
   return (
     <div className="mx-auto grid max-w-5xl gap-4 p-4 md:grid-cols-[1fr_16rem]">
@@ -26,37 +30,50 @@ export default function Game({ snapshot }: { snapshot: RoomSnapshot }) {
         <header className="space-y-2 rounded-xl bg-slate-800 p-3">
           <div className="flex justify-between text-sm text-slate-400">
             <span>Round {turn.round}</span>
-            <span>Turn {turn.index + 1} / {turn.totalTurns}</span>
+            <span>
+              Turn {turn.index + 1} / {turn.totalTurns}
+            </span>
           </div>
           <Timer endsAt={snapshot.endsAt} totalSeconds={totalSeconds} />
         </header>
 
         <main>
-          {phase === 'TURN_DEAL' && (
+          {phase === "TURN_DEAL" && (
             <div className="space-y-2 rounded-xl bg-slate-800 p-8 text-center">
               <p className="text-3xl">{setter?.avatar}</p>
               <p className="text-xl font-semibold">
-                {isSetter ? "It's your turn!" : `${setter?.nickname} is up next`}
+                {isSetter
+                  ? "It's your turn!"
+                  : `${setter?.nickname} is up next`}
               </p>
               <p className="text-slate-400">Type: {turn.mode}</p>
             </div>
           )}
 
-          {phase === 'SETUP' &&
+          {phase === "SETUP" &&
             (isSetter ? (
-              <SetupWhat />
+              turn.mode === "WHEN" ? (
+                <SetupWhen />
+              ) : (
+                <SetupWhat />
+              )
             ) : (
               <div className="rounded-xl bg-slate-800 p-8 text-center text-slate-300">
                 {setter?.nickname} is preparing a {turn.mode} puzzle…
               </div>
             ))}
 
-          {phase === 'GUESSING' && <GuessPanel snapshot={snapshot} />}
-          {phase === 'REVEAL' && <Reveal snapshot={snapshot} />}
+          {phase === "GUESSING" &&
+            (turn.mode === "WHEN" ? (
+              <GuessWhen snapshot={snapshot} />
+            ) : (
+              <GuessPanel snapshot={snapshot} />
+            ))}
+          {phase === "REVEAL" && <Reveal snapshot={snapshot} />}
         </main>
       </div>
 
       <Scoreboard snapshot={snapshot} />
     </div>
-  )
+  );
 }

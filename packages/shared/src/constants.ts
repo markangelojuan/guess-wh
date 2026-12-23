@@ -26,6 +26,7 @@ export const TIMERS = {
 export const HINTS = {
   LETTER_REVEAL_AT: [0.4, 0.7],
   PHOTO_STAGES: 4, // stage 0 = most blurred, last = sharp (sent only when unlocked)
+  PHOTO_UNLOCK_AT: [0, 0.25, 0.5, 0.75], // one entry per stage
 } as const
 
 export const SCORING = {
@@ -55,3 +56,5 @@ export const WHEN = {
   ZERO_AT: { year: 10, month: 24, day: 365 },
   SOLVED_MIN_CLOSENESS: 0.5,
 } as const
+
+export const UPLOAD_PATH = '/upload'

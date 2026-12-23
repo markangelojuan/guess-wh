@@ -10,6 +10,13 @@ export const clueSchema = z.string().trim().min(1).max(LIMITS.CLUE_MAX)
 export const letterAnswerSchema = z.string().trim().min(1)
   .max(LIMITS.ANSWER_MAX).regex(ANSWER_CHARS_REGEX)
 
+export const cardFormSchema = z.object({
+  code: z.string().length(LIMITS.ROOM_CODE_LENGTH),
+  playerId: z.string().min(1),
+  token: z.string().min(1),
+  answer: letterAnswerSchema,
+})
+
 export const roomSettingsSchema = z.object({
   rounds: z.number().int().min(LIMITS.ROUNDS_MIN).max(LIMITS.ROUNDS_MAX),
   setupSeconds: seconds,

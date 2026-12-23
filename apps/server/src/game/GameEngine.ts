@@ -22,6 +22,12 @@ import { shuffle } from "../utils/random";
 import { clueLeaksAnswer, isClose, isCorrect } from "./matching";
 import { guesserPoints, setterPoints } from "./scoring";
 import { addTimer, clearTimers } from "./timers";
+import {
+  deleteCard,
+  deleteRoomCards,
+  getCard,
+  photoPath,
+} from "../photos/store";
 
 export interface EngineIO {
   broadcast(room: Room): void;
@@ -204,6 +210,29 @@ export class GameEngine {
     if (!this.checkProgress(room)) this.io.broadcast(room);
   }
 
+  // Setter turns their dealt WHAT/WHEN/WHERE into WHO, using the prepared card
+  swapWho(room: Room, playerId: string): Result<object> {
+    if (room.phase !== "SETUP" || room.turn?.setterId !== playerId)
+      return fail("Not your setup");
+    if (!this.canSwap(room)) return fail("You cannot swap this turn");
+    this.beginWho(room);
+    return OK;
+  }
+
+  private canSwap(room: Room): boolean {
+    const t = room.turn;
+    const p = t && room.players.get(t.setterId);
+    return (
+      !!t &&
+      !!p &&
+      t.round === 1 &&
+      t.mode !== "WHO" &&
+      p.hasCard &&
+      !p.whoUsed &&
+      !!getCard(room.code, p.id)
+    );
+  }
+
   // The setter's private data is lost on refresh, so resend it after a rejoin
   resendPrivate(room: Room, playerId: string): void {
     const t = room.turn;
@@ -211,6 +240,7 @@ export class GameEngine {
       this.io.toPlayer(room, playerId, S2C.TURN_DEALT, {
         mode: t.mode,
         words: t.words,
+        canSwapWho: this.canSwap(room),
       } satisfies TurnPrivate);
     }
   }
@@ -256,6 +286,7 @@ export class GameEngine {
   }
 
   private nextTurn(room: Room): void {
+    if (room.turn?.mode === "WHO") deleteCard(room.code, room.turn.setterId); // card is spent
     room.result = null;
     room.turn = null;
     room.turnIndex++;
@@ -277,7 +308,13 @@ export class GameEngine {
     const setter = room.players.get(room.schedule[room.turnIndex])!;
     if (!setter.connected) return this.nextTurn(room); // dropped setter: skip, no penalty
 
-    const mode = DEALABLE[randomInt(DEALABLE.length)];
+    const lastRoundStart = room.schedule.length - room.roundSize;
+    const autoWho =
+      room.turnIndex >= lastRoundStart &&
+      setter.hasCard &&
+      !setter.whoUsed &&
+      !!getCard(room.code, setter.id);
+    const mode: Mode = autoWho ? "WHO" : DEALABLE[randomInt(DEALABLE.length)];
     room.turn = {
       index: room.turnIndex,
       round: Math.floor(room.turnIndex / room.roundSize) + 1,
@@ -292,7 +329,7 @@ export class GameEngine {
     };
 
     this.setPhase(room, "TURN_DEAL", TIMERS.DEAL_MS, () =>
-      this.beginSetup(room),
+      this.afterDeal(room),
     );
     this.io.broadcast(room);
   }
@@ -305,7 +342,40 @@ export class GameEngine {
     this.io.toPlayer(room, turn.setterId, S2C.TURN_DEALT, {
       mode: turn.mode,
       words: turn.words,
+      canSwapWho: this.canSwap(room),
     } satisfies TurnPrivate);
+    this.io.broadcast(room);
+  }
+
+  private afterDeal(room: Room): void {
+    if (room.turn?.mode === "WHO") this.beginWho(room);
+    else this.beginSetup(room);
+  }
+
+  // WHO has no setup step: the card already holds the photo and the answer
+  private beginWho(room: Room): void {
+    const turn = room.turn!;
+    const setter = room.players.get(turn.setterId);
+    const card = getCard(room.code, turn.setterId);
+    if (!setter || !card) return this.nextTurn(room); // card vanished: skip, no penalty
+
+    turn.mode = "WHO";
+    turn.words = undefined;
+    turn.answer = card.answer;
+    turn.wordLengths = card.answer
+      .trim()
+      .split(/\s+/)
+      .map((w) => Array.from(w).length);
+    turn.photoStage = 0;
+    setter.hasCard = false;
+    setter.whoUsed = true;
+    this.beginGuessing(room);
+  }
+
+  private unlockPhoto(room: Room, stage: number): void {
+    const t = room.turn;
+    if (room.phase !== "GUESSING" || t?.mode !== "WHO") return;
+    t.photoStage = stage;
     this.io.broadcast(room);
   }
 
@@ -336,10 +406,16 @@ export class GameEngine {
     ).length;
 
     this.setPhase(room, "GUESSING", ms, () => this.endGuessing(room));
-    if (turn.mode === "WHAT") {
+    if (turn.mode === "WHAT" || turn.mode === "WHO") {
       for (const fraction of HINTS.LETTER_REVEAL_AT) {
         addTimer(room, ms * fraction, () => this.revealLetter(room));
       }
+    }
+    if (turn.mode === "WHO") {
+      HINTS.PHOTO_UNLOCK_AT.forEach((fraction, stage) => {
+        if (stage > 0)
+          addTimer(room, ms * fraction, () => this.unlockPhoto(room, stage));
+      });
     }
     this.io.broadcast(room);
   }
@@ -377,6 +453,10 @@ export class GameEngine {
       deltas[setter.id] = d;
     }
 
+    const card =
+      turn.mode === "WHO" ? getCard(room.code, turn.setterId) : undefined;
+    const fullId = card?.stageIds[card.stageIds.length - 1];
+
     this.reveal(room, {
       answer: turn.answer ?? "",
       solvedBy: [...turn.solved.keys()],
@@ -386,6 +466,7 @@ export class GameEngine {
         date: g.date,
         closeness: g.closeness,
       })),
+      fullPhotoUrl: fullId ? photoPath(fullId) : undefined,
     });
   }
 
@@ -396,6 +477,7 @@ export class GameEngine {
   }
 
   private podium(room: Room): void {
+    deleteRoomCards(room.code);
     room.turn = null;
     room.result = null;
     this.setPhase(room, "PODIUM", null);

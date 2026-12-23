@@ -64,6 +64,7 @@ export interface TurnResult {
 export interface TurnPrivate {
   mode: Mode
   words?: string[] // WHAT: three options to choose from
+  canSwapWho?: boolean // setter has an unused WHO card and this turn isn't WHO yet
 }
 
 export interface FeedEntry {

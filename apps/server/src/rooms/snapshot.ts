@@ -1,4 +1,5 @@
 import type { PublicTurn, RoomSnapshot } from "@guess-wh/shared";
+import { getCard, photoPath } from "../photos/store";
 import type { Room } from "./types";
 
 function toPublicTurn(room: Room): PublicTurn | undefined {
@@ -27,6 +28,14 @@ function toPublicTurn(room: Room): PublicTurn | undefined {
   }
   if (visible && t.answer && t.mode === "WHEN") {
     pub.whenPrecision = t.precision;
+  }
+
+    if (room.phase === "GUESSING" && t.mode === "WHO" && t.photoStage !== undefined) {
+    const id = getCard(room.code, t.setterId)?.stageIds[t.photoStage];
+    if (id) {
+      pub.photoUrl = photoPath(id);
+      pub.photoStage = t.photoStage;
+    }
   }
 
   return pub;

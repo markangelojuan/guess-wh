@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TIMERS, type RoomSnapshot } from '@guess-wh/shared'
 import { useGame } from '../store/game'
 import Timer from './Timer'
+import CardUpload from './CardUpload'
 
 export default function CardPrep({ snapshot }: { snapshot: RoomSnapshot }) {
   const { session, skipCard } = useGame()
@@ -20,19 +21,22 @@ export default function CardPrep({ snapshot }: { snapshot: RoomSnapshot }) {
       <h1 className="text-center text-3xl font-bold">Get ready!</h1>
       <Timer endsAt={snapshot.endsAt} totalSeconds={TIMERS.CARD_PREP_MS / 1000} />
 
-      <div className="space-y-3 rounded-xl bg-slate-800 p-4">
-        <p className="text-slate-300">
-          WHO cards (a photo plus a clue) are optional and coming soon. For now, continue
-          without one.
-        </p>
+            <div className="space-y-3">
+        {!me?.cardDone && <CardUpload />}
+
         {me?.cardDone ? (
-          <p className="text-green-400">
+          <p className="rounded-xl bg-slate-800 p-4 text-green-400">
             Ready! Waiting for the others ({doneCount}/{snapshot.players.length})…
           </p>
         ) : (
-          <button onClick={skip} className="w-full rounded-lg bg-blue-600 py-2 font-semibold hover:bg-blue-500">
-            Continue without a WHO card
-          </button>
+          !me?.hasCard && (
+            <button
+              onClick={skip}
+              className="w-full rounded-lg bg-slate-700 py-2 font-semibold hover:bg-slate-600"
+            >
+              Continue without a WHO card
+            </button>
+          )
         )}
         {error && <p className="text-sm text-red-400">{error}</p>}
       </div>

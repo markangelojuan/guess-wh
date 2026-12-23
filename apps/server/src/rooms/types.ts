@@ -29,6 +29,7 @@ export interface ServerTurn {
   revealed: Set<number>; // hint letter positions
   precision?: WhenPrecision;
   locked: Map<string, { date: string; closeness: number; points: number }>; // WHEN guesses
+    photoStage?: number // WHO: currently unlocked stage
 }
 
 export interface Room {

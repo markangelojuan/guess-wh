@@ -1,5 +1,6 @@
 import type { RoomSnapshot } from "@guess-wh/shared";
 import { formatWhen } from "../dates";
+import { photoSrc } from '../socket'
 
 export default function Reveal({ snapshot }: { snapshot: RoomSnapshot }) {
   const result = snapshot.result;
@@ -27,6 +28,13 @@ export default function Reveal({ snapshot }: { snapshot: RoomSnapshot }) {
               ? formatWhen(result.answer, snapshot.turn.whenPrecision)
               : result.answer}
           </p>
+                    {result.fullPhotoUrl && (
+            <img
+              src={photoSrc(result.fullPhotoUrl)}
+              alt={result.answer}
+              className="mx-auto max-h-80 rounded-lg"
+            />
+          )}
           {result.solvedBy.length === 0 && (
             <p className="text-slate-400">Nobody got it!</p>
           )}

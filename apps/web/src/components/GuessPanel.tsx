@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LIMITS, type RoomSnapshot } from '@guess-wh/shared'
 import { useGame } from '../store/game'
 import Blanks from './Blanks'
+import { photoSrc } from '../socket'
 
 export default function GuessPanel({ snapshot }: { snapshot: RoomSnapshot }) {
   const { session, feed, closeHint, submitGuess } = useGame()
@@ -35,8 +36,17 @@ export default function GuessPanel({ snapshot }: { snapshot: RoomSnapshot }) {
   return (
     <div className="space-y-4">
       <div className="space-y-3 rounded-xl bg-slate-800 p-4 text-center">
-        <p className="text-sm uppercase tracking-wide text-slate-400">WHAT is it?</p>
-        <p className="text-xl">{turn.clue}</p>
+                <p className="text-sm uppercase tracking-wide text-slate-400">
+          {turn.mode === 'WHO' ? 'WHO is it?' : 'WHAT is it?'}
+        </p>
+        {turn.photoUrl && (
+          <img
+            src={photoSrc(turn.photoUrl)}
+            alt="Mystery"
+            className="mx-auto max-h-80 rounded-lg"
+          />
+        )}
+        {turn.clue && <p className="text-xl">{turn.clue}</p>}
         {turn.wordLengths && (
           <Blanks lengths={turn.wordLengths} revealed={turn.revealedLetters ?? {}} />
         )}

@@ -7,6 +7,7 @@ import SetupWhat from "./SetupWhat";
 import Timer from "./Timer";
 import GuessWhen from "./GuessWhen";
 import SetupWhen from "./SetupWhen";
+import SwapWho from './SwapWho.tsx';
 
 export default function Game({ snapshot }: { snapshot: RoomSnapshot }) {
   const session = useGame((s) => s.session);
@@ -52,11 +53,10 @@ export default function Game({ snapshot }: { snapshot: RoomSnapshot }) {
 
           {phase === "SETUP" &&
             (isSetter ? (
-              turn.mode === "WHEN" ? (
-                <SetupWhen />
-              ) : (
-                <SetupWhat />
-              )
+                            <>
+                <SwapWho />
+                {turn.mode === 'WHEN' ? <SetupWhen /> : <SetupWhat />}
+              </>
             ) : (
               <div className="rounded-xl bg-slate-800 p-8 text-center text-slate-300">
                 {setter?.nickname} is preparing a {turn.mode} puzzle…

@@ -49,6 +49,8 @@ interface GameState {
   close: () => Promise<Ack>;
   start: () => Promise<Ack>;
   skipCard: () => Promise<Ack>;
+    readyCard: () => Promise<Ack>
+  swapWho: () => Promise<Ack>
   submitSetup: (setup: Setup) => Promise<Ack>;
   submitGuess: (guess: string | { date: string }) => Promise<Ack>;
   leave: () => void;
@@ -97,6 +99,8 @@ export const useGame = create<GameState>((set) => {
     close: () => emitAck(C2S.ROOM_CLOSE),
     start: () => emitAck(C2S.GAME_START),
     skipCard: () => emitAck(C2S.CARD_SKIP),
+        readyCard: () => emitAck(C2S.CARD_READY),
+    swapWho: () => emitAck(C2S.TURN_SWAP_WHO),
     submitSetup: (setup) => emitAck(C2S.TURN_SUBMIT_SETUP, setup),
     submitGuess: (guess) => emitAck(C2S.GUESS_SUBMIT, guess),
 

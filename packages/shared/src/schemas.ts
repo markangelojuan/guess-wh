@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { ANSWER_CHARS_REGEX, LIMITS, TIMERS } from './constants'
-import { MODES } from './types'
 
 const seconds = z.number().int()
   .min(TIMERS.TURN_SECONDS_MIN).max(TIMERS.TURN_SECONDS_MAX)

@@ -7,9 +7,9 @@ export const LIMITS = {
   CLUE_MAX: 120,
   ANSWER_MAX: 40,
   ROOM_CODE_LENGTH: 5,
-  UPLOAD_MAX_BYTES: 5 * 1024 * 1024,
+  UPLOAD_MAX_BYTES: 25 * 1024 * 1024,
   PHOTO_MAX_SIDE_PX: 1024,
-} as const
+} as const;
 
 export const TIMERS = {
   TURN_SECONDS_MIN: 15,
@@ -20,14 +20,14 @@ export const TIMERS = {
   DEAL_MS: 3_000,
   REVEAL_MS: 7_000,
   REJOIN_GRACE_MS: 60_000,
-} as const
+} as const;
 
 // Hints unlock at these fractions of elapsed guess time
 export const HINTS = {
   LETTER_REVEAL_AT: [0.4, 0.7],
   PHOTO_STAGES: 4, // stage 0 = most blurred, last = sharp (sent only when unlocked)
   PHOTO_UNLOCK_AT: [0, 0.25, 0.5, 0.75], // one entry per stage
-} as const
+} as const;
 
 export const SCORING = {
   GUESSER_MIN: 100,
@@ -40,21 +40,21 @@ export const SCORING = {
   SETTER_PENALTY_TIMEOUT: -100,
   BANDS_MIN_GUESSERS: 3, // below this, ratios are meaningless
   WHEN_PARTIAL_CREDIT: true,
-} as const
+} as const;
 
 export const MATCHING = {
   CLOSE_MAX_DISTANCE: 1, // edit distance that triggers "so close!"
   CLOSE_MIN_LENGTH: 4,
-} as const
+} as const;
 
 // Letters (any language) and spaces only
-export const ANSWER_CHARS_REGEX = /^[\p{L} ]+$/u
+export const ANSWER_CHARS_REGEX = /^[\p{L} ]+$/u;
 
 export const WHEN = {
   YEAR_MIN: 1000,
   // distance at which closeness hits 0, in years / months / days
   ZERO_AT: { year: 10, month: 24, day: 365 },
   SOLVED_MIN_CLOSENESS: 0.5,
-} as const
+} as const;
 
-export const UPLOAD_PATH = '/upload'
+export const UPLOAD_PATH = "/upload";

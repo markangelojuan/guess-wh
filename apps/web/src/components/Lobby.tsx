@@ -2,6 +2,7 @@ import { useState } from "react";
 import { LIMITS, TIMERS, type RoomSnapshot } from "@guess-wh/shared";
 import { useGame } from "../store/game";
 import { useNavigate } from "react-router-dom";
+import HowToPlay from "./HowToPlay";
 
 export default function Lobby({ snapshot }: { snapshot: RoomSnapshot }) {
   const navigate = useNavigate();
@@ -43,12 +44,15 @@ export default function Lobby({ snapshot }: { snapshot: RoomSnapshot }) {
           <p className="text-sm text-slate-400">Room code</p>
           <p className="text-3xl font-bold tracking-widest">{snapshot.code}</p>
         </div>
-        <button
-          onClick={copy}
-          className="rounded-lg bg-slate-700 px-4 py-2 hover:bg-slate-600"
-        >
-          {copied ? "Copied!" : "Copy invite link"}
-        </button>
+        <div className="flex gap-2">
+          <HowToPlay />
+          <button
+            onClick={copy}
+            className="rounded-lg bg-slate-700 px-4 py-2 hover:bg-slate-600"
+          >
+            {copied ? "Copied!" : "Copy invite link"}
+          </button>
+        </div>
       </header>
 
       <section className="rounded-xl bg-slate-800 p-4">

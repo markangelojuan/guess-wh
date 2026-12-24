@@ -29,7 +29,9 @@ export interface ServerTurn {
   revealed: Set<number>; // hint letter positions
   precision?: WhenPrecision;
   locked: Map<string, { date: string; closeness: number; points: number }>; // WHEN guesses
-    photoStage?: number // WHO: currently unlocked stage
+  photoStage?: number; // WHO: currently unlocked stage
+  flagCode?: string; // WHERE: ISO code of the flag shown
+  accepted?: string[]; // WHERE: country name plus aliases
 }
 
 export interface Room {

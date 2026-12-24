@@ -12,6 +12,7 @@
   "dependencies": {
     "@guess-wh/shared": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
+    "flag-icons": "^7.9.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",

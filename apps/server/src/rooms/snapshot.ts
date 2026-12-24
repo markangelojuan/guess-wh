@@ -30,12 +30,20 @@ function toPublicTurn(room: Room): PublicTurn | undefined {
     pub.whenPrecision = t.precision;
   }
 
-    if (room.phase === "GUESSING" && t.mode === "WHO" && t.photoStage !== undefined) {
+  if (
+    room.phase === "GUESSING" &&
+    t.mode === "WHO" &&
+    t.photoStage !== undefined
+  ) {
     const id = getCard(room.code, t.setterId)?.stageIds[t.photoStage];
     if (id) {
       pub.photoUrl = photoPath(id);
       pub.photoStage = t.photoStage;
     }
+  }
+
+  if (visible && t.answer && t.mode === "WHERE") {
+    pub.flagCode = t.flagCode;
   }
 
   return pub;

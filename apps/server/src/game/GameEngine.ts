@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import {
+  COUNTRY_BY_CODE,
   HINTS,
   LIMITS,
   S2C,
@@ -19,7 +20,7 @@ import { closeness, toUnits } from "./dates";
 import { isClean } from "../utils/filter";
 import { newId } from "../utils/ids";
 import { shuffle } from "../utils/random";
-import { clueLeaksAnswer, isClose, isCorrect } from "./matching";
+import { clueLeaksAnswer, isCloseAny, isCorrectAny } from "./matching";
 import { guesserPoints, setterPoints } from "./scoring";
 import { addTimer, clearTimers } from "./timers";
 import {
@@ -36,8 +37,8 @@ export interface EngineIO {
   toRoom(room: Room, event: string, data?: unknown): void;
 }
 
-// Add WHEN, WHERE and WHO here as their modes get built
-const DEALABLE: Mode[] = ["WHAT", "WHEN"];
+// WHO is never dealt randomly: it comes from a prepared card (swap or last-round auto-deal)
+const DEALABLE: Mode[] = ["WHERE"];
 
 const OK = { ok: true as const };
 const fail = (error: string) => ({ ok: false as const, error });
@@ -116,6 +117,16 @@ export class GameEngine {
       turn.answer = s.date;
       turn.precision = s.precision;
       turn.clue = s.clue;
+    } else if (s.mode === "WHERE") {
+      const country = COUNTRY_BY_CODE.get(s.country);
+      if (!country) return fail("Unknown country");
+
+      turn.answer = country.name;
+      turn.flagCode = country.code;
+      turn.accepted = [country.name, ...country.aliases];
+      turn.wordLengths = country.name
+        .split(/\s+/)
+        .map((w) => Array.from(w).length);
     } else {
       return fail("This mode is not available yet");
     }
@@ -138,15 +149,16 @@ export class GameEngine {
       return fail("Letters only");
     const guess = parsed.data;
 
-    if (isCorrect(guess, turn.answer)) {
+    const accepted = turn.accepted ?? [turn.answer];
+    if (isCorrectAny(guess, accepted)) {
       const timeLeft =
         ((room.endsAt ?? Date.now()) - Date.now()) / turn.guessMs;
-      const pts = guesserPoints(timeLeft);
+      const pts = this.guesserScore(room, timeLeft);
       turn.solved.set(playerId, pts);
       room.players.get(playerId)!.score += pts;
       this.feed(room, { playerId, kind: "correct" }); // no text: never reveals the answer
       if (!this.checkProgress(room)) this.io.broadcast(room);
-    } else if (isClose(guess, turn.answer)) {
+    } else if (isCloseAny(guess, accepted)) {
       // Private only: showing it publicly would leak a near-copy of the answer
       this.io.toPlayer(room, playerId, S2C.FEED_ENTRY, {
         id: newId(),
@@ -184,7 +196,7 @@ export class GameEngine {
     // Keep the closest date and the highest score (locked = best guess so far)
     const prev = turn.locked.get(playerId);
     const points = Math.max(
-      Math.round(guesserPoints(timeLeft) * c),
+      Math.round(this.guesserScore(room, timeLeft) * c),
       prev?.points ?? 0,
     );
     turn.locked.set(
@@ -209,6 +221,13 @@ export class GameEngine {
   // Call after a player is kicked, removed, or disconnects
   onRosterChange(room: Room): void {
     if (!this.checkProgress(room)) this.io.broadcast(room);
+  }
+
+  // Guesser points for a correct answer, boosted in the final round
+  private guesserScore(room: Room, timeLeft: number): number {
+    const final = room.turn?.round === room.settings.rounds;
+    const mult = final ? SCORING.FINAL_ROUND_MULTIPLIER : 1;
+    return Math.round(guesserPoints(timeLeft) * mult);
   }
 
   // Setter turns their dealt WHAT/WHEN/WHERE into WHO, using the prepared card
@@ -316,7 +335,7 @@ export class GameEngine {
       !setter.whoUsed &&
       !!getCard(room.code, setter.id);
     const mode: Mode = autoWho ? "WHO" : DEALABLE[randomInt(DEALABLE.length)];
-        const words =
+    const words =
       mode === "WHAT"
         ? pickWords(new Set([...room.usedWords, ...recentWords()]))
         : undefined;
@@ -412,7 +431,7 @@ export class GameEngine {
     ).length;
 
     this.setPhase(room, "GUESSING", ms, () => this.endGuessing(room));
-    if (turn.mode === "WHAT" || turn.mode === "WHO") {
+    if (turn.mode !== "WHEN") {
       for (const fraction of HINTS.LETTER_REVEAL_AT) {
         addTimer(room, ms * fraction, () => this.revealLetter(room));
       }

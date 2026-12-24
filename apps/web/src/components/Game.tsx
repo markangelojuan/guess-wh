@@ -1,4 +1,4 @@
-import type { RoomSnapshot } from "@guess-wh/shared";
+import { SCORING, type RoomSnapshot } from "@guess-wh/shared";
 import { useGame } from "../store/game";
 import GuessPanel from "./GuessPanel";
 import Reveal from "./Reveal";
@@ -7,7 +7,9 @@ import SetupWhat from "./SetupWhat";
 import Timer from "./Timer";
 import GuessWhen from "./GuessWhen";
 import SetupWhen from "./SetupWhen";
-import SwapWho from './SwapWho.tsx';
+import SwapWho from "./SwapWho.tsx";
+import SetupWhere from "./SetupWhere";
+import HowToPlay from "./HowToPlay.tsx";
 
 export default function Game({ snapshot }: { snapshot: RoomSnapshot }) {
   const session = useGame((s) => s.session);
@@ -30,7 +32,15 @@ export default function Game({ snapshot }: { snapshot: RoomSnapshot }) {
       <div className="space-y-4">
         <header className="space-y-2 rounded-xl bg-slate-800 p-3">
           <div className="flex justify-between text-sm text-slate-400">
-            <span>Round {turn.round}</span>
+            <span>
+              Round {turn.round}
+              {turn.round === settings.rounds && (
+                <span className="ml-2 rounded bg-amber-600 px-2 py-0.5 text-xs font-semibold text-white">
+                  Final round ×{SCORING.FINAL_ROUND_MULTIPLIER}
+                </span>
+              )}
+            </span>
+            <HowToPlay className="text-blue-400 hover:underline" />
             <span>
               Turn {turn.index + 1} / {turn.totalTurns}
             </span>
@@ -53,9 +63,15 @@ export default function Game({ snapshot }: { snapshot: RoomSnapshot }) {
 
           {phase === "SETUP" &&
             (isSetter ? (
-                            <>
+              <>
                 <SwapWho />
-                {turn.mode === 'WHEN' ? <SetupWhen /> : <SetupWhat />}
+                {turn.mode === "WHEN" ? (
+                  <SetupWhen />
+                ) : turn.mode === "WHERE" ? (
+                  <SetupWhere />
+                ) : (
+                  <SetupWhat />
+                )}
               </>
             ) : (
               <div className="rounded-xl bg-slate-800 p-8 text-center text-slate-300">

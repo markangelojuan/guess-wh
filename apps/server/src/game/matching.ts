@@ -40,3 +40,10 @@ export function clueLeaksAnswer(clue: string, answer: string): boolean {
   const tokens = clue.split(/[^\p{L}]+/u).map(normalize)
   return tokens.includes(a) // short answers: whole-word match only
 }
+
+// WHERE: a country is accepted under its name or any alias
+export const isCorrectAny = (guess: string, answers: string[]) =>
+  answers.some((a) => isCorrect(guess, a))
+
+export const isCloseAny = (guess: string, answers: string[]) =>
+  !isCorrectAny(guess, answers) && answers.some((a) => isClose(guess, a))

@@ -26,12 +26,13 @@ export const TIMERS = {
 export const HINTS = {
   LETTER_REVEAL_AT: [0.4, 0.7],
   PHOTO_STAGES: 4, // stage 0 = most blurred, last = sharp (sent only when unlocked)
-  PHOTO_UNLOCK_AT: [0, 0.25, 0.5, 0.75], // one entry per stage
+  PHOTO_UNLOCK_AT: [0, 0.3, 0.55, 0.8], // one entry per stage
 } as const;
 
 export const SCORING = {
   GUESSER_MIN: 100,
   GUESSER_MAX: 500, // scaled by time left
+  FINAL_ROUND_MULTIPLIER: 1.5,
   SETTER_MAX: 300,
   SETTER_IDEAL_MIN: 0.3, // solve ratio band that earns full points
   SETTER_IDEAL_MAX: 0.7,
@@ -48,7 +49,7 @@ export const MATCHING = {
 } as const;
 
 // Letters (any language) and spaces only
-export const ANSWER_CHARS_REGEX = /^[\p{L} ]+$/u;
+export const ANSWER_CHARS_REGEX = /^[\p{L} ]+$/u
 
 export const WHEN = {
   YEAR_MIN: 1000,

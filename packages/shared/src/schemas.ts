@@ -31,7 +31,7 @@ export const joinSchema = z.object({
 export const setupSchema = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('WHAT'), wordIndex: z.number().int().min(0).max(2), clue: clueSchema }),
   z.object({ mode: z.literal('WHEN'), date: z.string(), precision: z.enum(['year', 'month', 'day']), clue: clueSchema }),
-  z.object({ mode: z.literal('WHERE'), lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), clue: clueSchema.optional() }),
+    z.object({ mode: z.literal('WHERE'), country: z.string().length(2) }), // ISO code from COUNTRIES
   z.object({ mode: z.literal('WHO') }), // uses the prepared card
 ])
 

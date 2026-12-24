@@ -209,13 +209,13 @@ importers:
       socket.io:
         specifier: ^4.8.4
         version: 4.8.4
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
-      tsx:
-        specifier: ^4.23.16
-        version: 4.23.16
 
   apps/web:
     dependencies:
@@ -288,7 +288,7 @@ importers:
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
       vite:
         specifier: ^8.4.3
-        version: 8.4.4(@types/node@26.6.12)(@vitejs/devtools@0.9.2)(jiti@2.7.0)
+        version: 8.4.4(@types/node@26.6.12)(@vitejs/devtools@0.9.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)
 
   packages/shared:
     dependencies:
@@ -3987,20 +3987,6 @@ snapshots:
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
       tsx: 4.23.16
-
-  vite@8.4.4(@types/node@26.6.12)(@vitejs/devtools@0.9.2)(jiti@2.7.0):
-    dependencies:
-      lightningcss: 1.33.0
-      picomatch: 4.0.7
-      postcss: 8.5.35
-      rolldown: 1.5.1
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 26.6.12
-      '@vitejs/devtools': 0.9.2(@vitejs/devtools-rolldown@0.9.2)(@vitejs/devtools-vite@0.9.2)(crossws@0.4.17(srvx@1.0.11))(srvx@1.0.11)(vite@8.4.4)
-      fsevents: 2.3.3
-      jiti: 2.7.0
-      napi-windows-process-start-time: 0.1.0
 
   which@2.0.2:
     dependencies:

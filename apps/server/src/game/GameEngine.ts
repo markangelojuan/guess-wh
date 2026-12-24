@@ -28,6 +28,7 @@ import {
   getCard,
   photoPath,
 } from "../photos/store";
+import { recentWords, rememberWords } from "../content/recent";
 
 export interface EngineIO {
   broadcast(room: Room): void;
@@ -315,12 +316,17 @@ export class GameEngine {
       !setter.whoUsed &&
       !!getCard(room.code, setter.id);
     const mode: Mode = autoWho ? "WHO" : DEALABLE[randomInt(DEALABLE.length)];
+        const words =
+      mode === "WHAT"
+        ? pickWords(new Set([...room.usedWords, ...recentWords()]))
+        : undefined;
+    if (words) rememberWords(words);
     room.turn = {
       index: room.turnIndex,
       round: Math.floor(room.turnIndex / room.roundSize) + 1,
       setterId: setter.id,
       mode,
-      words: mode === "WHAT" ? pickWords(room.usedWords) : undefined,
+      words,
       guessMs: 0,
       eligible: 0,
       solved: new Map(),

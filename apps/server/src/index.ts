@@ -203,15 +203,28 @@ io.on("connection", (socket) => {
     if (player.socketId !== socket.id) return;
 
     rooms.markDisconnected(player, () => {
-      if (rooms.removePlayer(room, player.id)) {
-        deleteCard(room.code, player.id);
-        if (!rooms.get(room.code)) deleteRoomCards(room.code);
-        engine.onRosterChange(room);
-      }
+      const alive = rooms.removePlayer(room, player.id);
+      deleteCard(room.code, player.id);
+      if (alive) engine.onRosterChange(room);
+      else deleteRoomCards(room.code);
     });
     engine.onRosterChange(room);
   });
 });
+
+// Safety net: force-close rooms that outlive any realistic game
+const MAX_ROOM_AGE_MS = 8 * 60 * 60 * 1000
+setInterval(
+  () => {
+    for (const room of rooms.expired(MAX_ROOM_AGE_MS)) {
+      io.to(room.code).emit(S2C.ROOM_CLOSED);
+      io.in(room.code).socketsLeave(room.code);
+      deleteRoomCards(room.code);
+      rooms.destroy(room);
+    }
+  },
+  10 * 60 * 1000,
+).unref();
 
 await app.listen({ port: PORT, host: "0.0.0.0" });
 console.log(`server listening on http://localhost:${PORT}`);

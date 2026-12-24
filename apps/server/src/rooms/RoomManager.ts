@@ -161,7 +161,22 @@ export class RoomManager {
     return { ok: true };
   }
 
-    private makePlayer(nickname: string, avatar: string, socketId: string): ServerPlayer {
+  expired(maxAgeMs: number): Room[] {
+    const now = Date.now();
+    return [...this.rooms.values()].filter((r) => now - r.createdAt > maxAgeMs);
+  }
+
+  destroy(room: Room): void {
+    clearTimers(room);
+    for (const p of room.players.values()) clearTimeout(p.graceTimer);
+    this.rooms.delete(room.code);
+  }
+
+  private makePlayer(
+    nickname: string,
+    avatar: string,
+    socketId: string,
+  ): ServerPlayer {
     return {
       id: newId(),
       token: newToken(),
@@ -173,6 +188,6 @@ export class RoomManager {
       hasCard: false,
       cardDone: false,
       whoUsed: false,
-    }
+    };
   }
 }

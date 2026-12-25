@@ -38,7 +38,7 @@ export interface EngineIO {
 }
 
 // WHO is never dealt randomly: it comes from a prepared card (swap or last-round auto-deal)
-const DEALABLE: Mode[] = ["WHERE"];
+const DEALABLE: Mode[] = ["WHERE", "WHAT", "WHEN"];
 
 const OK = { ok: true as const };
 const fail = (error: string) => ({ ok: false as const, error });

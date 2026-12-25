@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type KeyboardEvent } from 'react'
 import { COUNTRIES, COUNTRY_BY_CODE, type Country } from '@guess-wh/shared'
 import Flag from './Flag'
 
@@ -35,9 +35,10 @@ export default function CountryPicker({ value, onChange }: Props) {
     setQuery('')
   }
 
-  function onKeyDown(e: React.KeyboardEvent) {
+  function onKeyDown(e: KeyboardEvent) {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
+      setOpen(true)
       setActive((i) => Math.min(i + 1, results.length - 1))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
@@ -45,38 +46,44 @@ export default function CountryPicker({ value, onChange }: Props) {
     } else if (e.key === 'Enter') {
       e.preventDefault()
       const c = results[active]
-      if (c) pick(c)
+      if (open && c) pick(c)
     } else if (e.key === 'Escape') {
       setOpen(false)
     }
   }
 
   return (
-    <div className="relative">
-      <input
-        role="combobox"
-        aria-expanded={open}
-        value={open ? query : (selected?.name ?? '')}
-        placeholder="Search for a country…"
-        onFocus={() => {
-          setQuery('')
-          setActive(0)
-          setOpen(true)
-        }}
-        onBlur={() => setOpen(false)}
-        onChange={(e) => {
-          setQuery(e.target.value)
-          setActive(0)
-          setOpen(true)
-        }}
-        onKeyDown={onKeyDown}
-        className="w-full rounded-lg bg-slate-800 px-4 py-2 outline-none ring-1 ring-slate-700 focus:ring-blue-500"
-      />
+    <div className="relative text-left">
+      <div className="flex items-center gap-3 rounded-2xl border-2 border-b-[5px] border-slate-700 bg-slate-800 px-4 transition-colors focus-within:border-brand-500">
+        <span aria-hidden className="text-xl">🔍</span>
+        <input
+          role="combobox"
+          aria-label="Country"
+          aria-expanded={open}
+          autoComplete="off"
+          value={open ? query : (selected?.name ?? '')}
+          placeholder="Search for a country…"
+          onFocus={() => {
+            setQuery('')
+            setActive(0)
+            setOpen(true)
+          }}
+          onClick={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setActive(0)
+            setOpen(true)
+          }}
+          onKeyDown={onKeyDown}
+          className="min-w-0 flex-1 bg-transparent py-3 text-lg font-bold outline-none placeholder:font-normal placeholder:text-slate-500"
+        />
+      </div>
 
       {open && (
         <ul
           role="listbox"
-          className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-lg bg-slate-900 ring-1 ring-slate-700"
+          className="absolute z-10 mt-2 max-h-60 w-full overflow-y-auto overscroll-contain rounded-2xl border-2 border-slate-700 bg-slate-800 p-1 shadow-[0_6px_0_var(--color-slate-600)]"
         >
           {results.length === 0 && <li className="px-4 py-2 text-slate-500">No match</li>}
           {results.map((c, i) => (
@@ -87,12 +94,12 @@ export default function CountryPicker({ value, onChange }: Props) {
               ref={(el) => {
                 if (i === active && el) el.scrollIntoView({ block: 'nearest' })
               }}
-              onMouseDown={(e) => {
-                e.preventDefault() // keep focus so onBlur doesn't close the list first
-                pick(c)
-              }}
+              // keep focus so onBlur doesn't close the list first
+              onMouseDown={(e) => e.preventDefault()}
+              // click, not mousedown, so scrolling the list by touch doesn't pick
+              onClick={() => pick(c)}
               onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center gap-3 px-4 py-2 ${
+              className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 font-bold ${
                 i === active ? 'bg-slate-700' : ''
               }`}
             >

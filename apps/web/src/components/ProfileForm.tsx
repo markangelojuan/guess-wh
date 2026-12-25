@@ -1,6 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { LIMITS } from '@guess-wh/shared'
 import { AVATARS } from '../avatars'
+import AvatarPicker from './AvatarPicker'
+import MagneticButton from './ui/MagneticButton'
+import TextField from './ui/TextField'
 
 interface Props {
   submitLabel: string
@@ -16,7 +19,7 @@ export default function ProfileForm({ submitLabel, busy, error, children, onSubm
 
   return (
     <form
-      className="space-y-4"
+      className="space-y-5"
       onSubmit={(e) => {
         e.preventDefault()
         if (nickname.trim()) onSubmit(nickname.trim(), avatar)
@@ -24,38 +27,21 @@ export default function ProfileForm({ submitLabel, busy, error, children, onSubm
     >
       {children}
 
-      <input
-        className="w-full rounded-lg bg-slate-800 px-4 py-2 outline-none ring-1 ring-slate-700 focus:ring-blue-500"
-        placeholder="Nickname"
+      <AvatarPicker value={avatar} onChange={setAvatar} />
+
+      <TextField
+        label="Nickname"
+        autoComplete="nickname"
         maxLength={LIMITS.NICKNAME_MAX}
         value={nickname}
         onChange={(e) => setNickname(e.target.value)}
       />
 
-      <div className="grid grid-cols-6 gap-2">
-        {AVATARS.map((a) => (
-          <button
-            key={a}
-            type="button"
-            onClick={() => setAvatar(a)}
-            className={`rounded-lg p-2 text-2xl ${
-              avatar === a ? 'bg-blue-600' : 'bg-slate-800 hover:bg-slate-700'
-            }`}
-          >
-            {a}
-          </button>
-        ))}
-      </div>
+      {error && <p role="alert" className="text-center text-sm font-bold text-red-400">{error}</p>}
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
-
-      <button
-        type="submit"
-        disabled={busy || !nickname.trim()}
-        className="w-full rounded-lg bg-blue-600 py-2 font-semibold hover:bg-blue-500 disabled:opacity-50"
-      >
+      <MagneticButton disabled={busy || !nickname.trim()}>
         {busy ? 'Please wait…' : submitLabel}
-      </button>
+      </MagneticButton>
     </form>
   )
 }

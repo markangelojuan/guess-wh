@@ -10,9 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/bagel-fat-one": "^5.3.1",
     "@guess-wh/shared": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "flag-icons": "^7.9.0",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",

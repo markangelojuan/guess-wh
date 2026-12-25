@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { motion } from 'motion/react'
 import { useGame } from '../store/game'
+import HoldButton from './ui/HoldButton'
 
 export default function SwapWho() {
   const { turnPrivate, swapWho } = useGame()
@@ -12,18 +14,19 @@ export default function SwapWho() {
   }
 
   return (
-    <div className="mb-4 space-y-2 rounded-xl bg-amber-900/40 p-3 text-center ring-1 ring-amber-500/50">
-      <p className="text-sm">
-        You have a WHO card. Play it now instead of this puzzle? You can only do this
-        on your first turn.
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      className="space-y-3 rounded-3xl border-2 border-dashed border-amber-300 bg-amber-300/10 p-4 text-center"
+    >
+      <p className="font-display text-lg font-semibold">🃏 You have a WHO card</p>
+      <p className="text-sm text-slate-400">
+        Play it now instead of this puzzle? You can only do this on your first turn.
       </p>
-      <button
-        onClick={swap}
-        className="rounded-lg bg-amber-600 px-4 py-2 font-semibold hover:bg-amber-500"
-      >
-        Swap to WHO
-      </button>
-      {error && <p className="text-sm text-red-400">{error}</p>}
-    </div>
+      <HoldButton onConfirm={swap} className="bg-amber-600 text-white">
+        Hold to swap to WHO
+      </HoldButton>
+      {error && <p role="alert" className="text-sm font-bold text-red-400">{error}</p>}
+    </motion.div>
   )
 }

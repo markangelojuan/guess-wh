@@ -1,1 +1,56 @@
 @import "tailwindcss";
+@import "@fontsource-variable/nunito";
+@import "@fontsource-variable/fredoka";
+@import "@fontsource/bagel-fat-one";
+
+@theme {
+  --font-sans: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-logo: "Bagel Fat One", "Fredoka Variable", system-ui, sans-serif;
+
+  /* accent */
+  --color-brand-400: #e0662f;
+  --color-brand-500: #c2491d;
+  --color-brand-700: #8f3312;
+
+  /* the slate scale is now light: names stay, colors flip */
+  --color-slate-50: #1f1710;
+  --color-slate-100: #2b2118;   /* main text */
+  --color-slate-200: #35291d;
+  --color-slate-300: #4a3b2a;   /* body text on cards */
+  --color-slate-400: #6b5a45;   /* secondary text */
+  --color-slate-500: #8a785f;   /* hints, placeholders */
+  --color-slate-600: #dcc9a0;   /* hover on secondary buttons */
+  --color-slate-700: #e6d5b0;   /* borders, secondary buttons */
+  --color-slate-800: #fffaf0;   /* cards */
+  --color-slate-900: #f5e9d4;   /* page background, rows inside cards */
+  --color-slate-950: #f5e9d4;
+
+  /* status text, darkened so it reads on cream */
+  --color-green-400: #15803d;
+  --color-red-300: #991b1b;
+  --color-red-400: #b91c1c;
+  --color-amber-300: #b45309;
+}
+
+@layer base {
+  body {
+    background-color: #f5e9d4;
+    color: #2b2118;
+    background-image: radial-gradient(#e6d5b0 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  /* colored buttons keep white text */
+  button[class*="bg-blue-"],
+  button[class*="bg-green-"],
+  button[class*="bg-red-"],
+  button[class*="bg-amber-"] {
+    color: #fff;
+  }
+}

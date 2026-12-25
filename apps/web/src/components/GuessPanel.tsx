@@ -1,119 +1,75 @@
-import { useEffect, useRef, useState } from "react";
-import { LIMITS, type RoomSnapshot } from "@guess-wh/shared";
-import { useGame } from "../store/game";
-import Blanks from "./Blanks";
-import { photoSrc } from "../socket";
-import Flag from "./Flag";
+import { useState, type FormEvent } from 'react'
+import { LIMITS, type RoomSnapshot } from '@guess-wh/shared'
+import { useGame } from '../store/game'
+import { photoSrc } from '../socket'
+import Blanks from './Blanks'
+import Flag from './Flag'
+import Clue from './game/Clue'
+import Frame from './game/Frame'
+import GuessLayout from './game/GuessLayout'
+import MagneticButton from './ui/MagneticButton'
+import TextField from './ui/TextField'
 
 export default function GuessPanel({ snapshot }: { snapshot: RoomSnapshot }) {
-  const { session, feed, closeHint, submitGuess } = useGame();
-  const [text, setText] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  const { feed, submitGuess } = useGame()
+  const [text, setText] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const turn = snapshot.turn!
 
-  const turn = snapshot.turn!;
-  const me = session?.playerId ?? "";
-  const isSetter = turn.setterId === me;
-  const solved = turn.solvedIds.includes(me);
-  const nameOf = (id: string) =>
-    snapshot.players.find((p) => p.id === id)?.nickname ?? "???";
-
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [feed.length]);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const guess = text.trim();
-    if (!guess) return;
-    const res = await submitGuess(guess);
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    const guess = text.trim()
+    if (!guess) return
+    const res = await submitGuess(guess)
     if (res.ok) {
-      setText("");
-      setError(null);
+      setText('')
+      setError(null)
     } else {
-      setError(res.error);
+      setError(res.error)
     }
   }
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3 rounded-xl bg-slate-800 p-4 text-center">
-        <p className="text-sm uppercase tracking-wide text-slate-400">
-          {turn.mode === "WHO"
-            ? "WHO is it?"
-            : turn.mode === "WHERE"
-              ? "WHERE is this flag from?"
-              : "WHAT is it?"}
-        </p>
-        {turn.photoUrl && (
-          <img
-            src={photoSrc(turn.photoUrl)}
-            alt="Mystery"
-            className="mx-auto max-h-80 rounded-lg"
-          />
-        )}
-        {turn.flagCode && <Flag code={turn.flagCode} size="8rem" />}
-        {turn.clue && <p className="text-xl">{turn.clue}</p>}
-        {turn.wordLengths && (
-          <Blanks
-            lengths={turn.wordLengths}
-            revealed={turn.revealedLetters ?? {}}
-          />
-        )}
-      </div>
-
-      <div className="rounded-xl bg-slate-800 p-3">
-        <ul ref={listRef} className="h-48 space-y-1 overflow-y-auto text-sm">
-          {feed.length === 0 && (
-            <li className="text-slate-500">Guesses will show up here…</li>
+    <GuessLayout
+      snapshot={snapshot}
+      question={
+        turn.mode === 'WHO' ? 'Who is it?' : turn.mode === 'WHERE' ? 'Where is this flag from?' : 'What is it?'
+      }
+      stage={
+        <>
+          {turn.photoUrl && (
+            <Frame>
+              <img src={photoSrc(turn.photoUrl)} alt="Mystery" className="max-h-72 max-w-full rounded" />
+            </Frame>
           )}
-          {feed.map((e) =>
-            e.kind === "correct" ? (
-              <li key={e.id} className="font-semibold text-green-400">
-                ✓ {nameOf(e.playerId)} guessed it!
-              </li>
-            ) : (
-              <li key={e.id}>
-                <span className="font-semibold">{nameOf(e.playerId)}:</span>{" "}
-                {e.text}
-              </li>
-            ),
+          {turn.flagCode && (
+            <Frame>
+              <Flag code={turn.flagCode} size="8rem" />
+            </Frame>
           )}
-        </ul>
-
-        {closeHint && (
-          <p className="mt-2 text-center font-semibold text-amber-300">
-            So close!
-          </p>
-        )}
-
-        {isSetter ? (
-          <p className="mt-3 text-center text-slate-400">
-            You're the setter. Watch them squirm 😏
-          </p>
-        ) : solved ? (
-          <p className="mt-3 text-center font-semibold text-green-400">
-            You got it! Wait for the others…
-          </p>
-        ) : (
-          <form onSubmit={submit} className="mt-3 flex gap-2">
-            <input
-              autoFocus
-              value={text}
-              maxLength={LIMITS.ANSWER_MAX}
-              onChange={(e) =>
-                setText(e.target.value.replace(/[^\p{L} ]/gu, ""))
-              }
-              placeholder="Type your guess…"
-              className="flex-1 rounded-lg bg-slate-900 px-4 py-2 outline-none ring-1 ring-slate-700 focus:ring-blue-500"
-            />
-            <button className="rounded-lg bg-blue-600 px-4 py-2 font-semibold hover:bg-blue-500">
-              Guess
-            </button>
-          </form>
-        )}
-        {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
-      </div>
-    </div>
-  );
+          {turn.clue && <Clue text={turn.clue} />}
+          {turn.wordLengths && <Blanks lengths={turn.wordLengths} revealed={turn.revealedLetters ?? {}} />}
+        </>
+      }
+      items={feed.map((e) => ({
+        key: e.id,
+        playerId: e.playerId,
+        correct: e.kind === 'correct',
+        text: e.kind === 'correct' ? undefined : e.text,
+      }))}
+      error={error}
+    >
+      <form onSubmit={submit} className="space-y-3">
+        <TextField
+          label="Your guess"
+          autoFocus
+          autoComplete="off"
+          value={text}
+          maxLength={LIMITS.ANSWER_MAX}
+          onChange={(e) => setText(e.target.value.replace(/[^\p{L} ]/gu, ''))}
+        />
+        <MagneticButton disabled={!text.trim()}>Guess</MagneticButton>
+      </form>
+    </GuessLayout>
+  )
 }

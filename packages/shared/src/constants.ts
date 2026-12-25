@@ -18,7 +18,7 @@ export const TIMERS = {
   GUESS_SECONDS_DEFAULT: 45,
   CARD_PREP_MS: 120_000,
   DEAL_MS: 3_000,
-  REVEAL_MS: 7_000,
+  REVEAL_MS: 6_000,
   REJOIN_GRACE_MS: 60_000,
 } as const;
 

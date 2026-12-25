@@ -27,7 +27,7 @@ function emitAck<T = object>(
     socket
       .timeout(5000)
       .emit(event, payload, (err: Error | null, res: Ack<T>) => {
-        resolve(err ? { ok: false, error: "Server did not respond" } : res);
+        resolve(err ? { ok: false, error: "Server did not respond. Try again in a few seconds." } : res);
       });
   });
 }

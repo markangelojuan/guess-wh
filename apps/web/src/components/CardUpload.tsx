@@ -1,99 +1,133 @@
-import { useState } from "react";
-import { LIMITS, UPLOAD_PATH } from "@guess-wh/shared";
-import { SERVER_URL } from "../socket";
-import { useGame } from "../store/game";
-import { shrinkPhoto } from "../compress";
+import { useEffect, useState } from 'react'
+import { LIMITS, UPLOAD_PATH } from '@guess-wh/shared'
+import { SERVER_URL } from '../socket'
+import { useGame } from '../store/game'
+import { shrinkPhoto } from '../compress'
+import PhotoPicker from './ui/PhotoPicker'
+import ProgressButton from './ui/ProgressButton'
+
+// fetch can't report upload progress, XMLHttpRequest can
+function send(form: FormData, onProgress: (p: number) => void) {
+  return new Promise<{ ok: boolean; error?: string }>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `${SERVER_URL}${UPLOAD_PATH}`)
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(e.loaded / e.total)
+    }
+    xhr.onload = () => {
+      let data: { ok?: boolean; error?: string } | null = null
+      try {
+        data = JSON.parse(xhr.responseText)
+      } catch {
+        // not JSON: treated as a failed upload below
+      }
+      const ok = xhr.status >= 200 && xhr.status < 300 && !!data?.ok
+      resolve({ ok, error: data?.error })
+    }
+    xhr.onerror = () => reject(new Error('network'))
+    xhr.send(form)
+  })
+}
 
 export default function CardUpload() {
-  const { snapshot, session, readyCard } = useGame();
-  const [file, setFile] = useState<File | null>(null);
-  const [answer, setAnswer] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { snapshot, session, readyCard } = useGame()
+  const [file, setFile] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+  const [answer, setAnswer] = useState('')
+  const [progress, setProgress] = useState<number | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const me = snapshot?.players.find((p) => p.id === session?.playerId);
-  if (!session || !me) return null;
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview)
+    },
+    [preview],
+  )
+
+  const me = snapshot?.players.find((p) => p.id === session?.playerId)
+  if (!session || !me) return null
+
+  const busy = progress !== null
+  // a card is on the server and there are no unsaved changes
+  const upToDate = !!me.hasCard && (saved || !file)
+
+  const pick = (next: File) => {
+    if (next.size > LIMITS.UPLOAD_MAX_BYTES) {
+      return setError(`Photo is too large (max ${LIMITS.UPLOAD_MAX_BYTES / 1024 / 1024} MB)`)
+    }
+    setError(null)
+    setSaved(false)
+    setFile(next)
+    setPreview(URL.createObjectURL(next))
+  }
 
   const upload = async () => {
-    if (!file || !answer.trim()) return;
-    if (file.size > LIMITS.UPLOAD_MAX_BYTES) {
-      return setError(
-        `Photo is too large (max ${LIMITS.UPLOAD_MAX_BYTES / 1024 / 1024} MB)`,
-      );
-    }
-    setBusy(true);
-    setError(null);
+    if (!file || !answer.trim()) return
+    setProgress(0)
+    setError(null)
     try {
-      const form = new FormData();
-      form.append("code", session.code);
-      form.append("playerId", session.playerId);
-      form.append("token", session.token);
-      form.append("answer", answer.trim());
-      form.append("photo", await shrinkPhoto(file));
-      const res = await fetch(`${SERVER_URL}${UPLOAD_PATH}`, {
-        method: "POST",
-        body: form,
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.ok) setError(data?.error ?? "Upload failed");
-      else setFile(null);
+      const form = new FormData()
+      form.append('code', session.code)
+      form.append('playerId', session.playerId)
+      form.append('token', session.token)
+      form.append('answer', answer.trim())
+      form.append('photo', await shrinkPhoto(file))
+      const res = await send(form, setProgress)
+      if (res.ok) setSaved(true)
+      else setError(res.error ?? 'Upload failed')
     } catch {
-      setError("Could not reach the server");
+      setError('Could not reach the server')
     } finally {
-      setBusy(false);
+      setProgress(null)
     }
-  };
+  }
 
   const ready = async () => {
-    const res = await readyCard();
-    if (!res.ok) setError(res.error);
-  };
+    const res = await readyCard()
+    if (!res.ok) setError(res.error)
+  }
 
   return (
-    <div className="space-y-3 rounded-xl bg-slate-800 p-4">
-      <h3 className="font-semibold">Prepare your WHO card (optional)</h3>
-      <p className="text-sm text-slate-400">
-        Upload a photo of a person or thing and name it. You can swap it into
-        your first turn, or it's played automatically in the last round.
-      </p>
+    <div className="space-y-5 rounded-3xl border-2 border-slate-700 bg-slate-800 p-4 shadow-[0_6px_0_var(--color-slate-600)] sm:p-5">
+      <div className="text-center">
+        <h2 className="text-lg font-semibold">Your WHO card (optional)</h2>
+        <p className="mt-1 text-sm text-slate-400">
+          Upload a photo of a person or thing and name it. You can swap it into your first turn,
+          or it's played automatically in the last round.
+        </p>
+      </div>
 
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        className="block w-full text-sm"
-      />
-      <input
-        value={answer}
-        maxLength={LIMITS.ANSWER_MAX}
-        onChange={(e) => setAnswer(e.target.value.replace(/[^\p{L} ]/gu, ""))}
-        placeholder="Who or what is it?"
-        className="w-full rounded-lg bg-slate-900 px-4 py-2 outline-none ring-1 ring-slate-700 focus:ring-blue-500"
-      />
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      <PhotoPicker preview={preview} saved={upToDate} disabled={busy} onPick={pick}>
+        <input
+          aria-label="Who is it?"
+          value={answer}
+          disabled={busy}
+          maxLength={LIMITS.ANSWER_MAX}
+          onChange={(e) => {
+            setAnswer(e.target.value.replace(/[^\p{L} ]/gu, ''))
+            setSaved(false)
+          }}
+          placeholder="Who is it?"
+          className="mt-3 w-full border-b-2 border-dashed border-slate-600 bg-transparent pb-1 text-center font-display text-lg font-semibold outline-none focus:border-brand-500"
+        />
+      </PhotoPicker>
 
-      <button
-        onClick={upload}
-        disabled={busy || !file || !answer.trim()}
-        className="w-full rounded-lg bg-blue-600 py-2 font-semibold hover:bg-blue-500 disabled:opacity-50"
-      >
-        {busy ? "Uploading…" : me.hasCard ? "Replace card" : "Upload card"}
-      </button>
+      {error && <p role="alert" className="text-center text-sm font-bold text-red-400">{error}</p>}
 
-      {me.hasCard && (
-        <p className="text-sm font-semibold text-green-400">✓ Card saved</p>
-      )}
-      {me.hasCard && !me.cardDone && (
+      {upToDate && !busy ? (
         <button
+          type="button"
           onClick={ready}
-          className="w-full rounded-lg bg-green-600 py-2 font-semibold hover:bg-green-500"
+          className="h-14 w-full rounded-full bg-green-600 font-display text-lg font-semibold text-white shadow-[0_5px_0_#14532d]"
         >
           I'm ready
         </button>
-      )}
-      {me.cardDone && (
-        <p className="text-sm text-slate-400">Waiting for the others…</p>
+      ) : (
+        <ProgressButton progress={progress} disabled={!file || !answer.trim()} onClick={upload}>
+          {me.hasCard ? 'Replace card' : 'Upload card'}
+        </ProgressButton>
       )}
     </div>
-  );
+  )
 }

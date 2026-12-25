@@ -1,5 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { HINTS, LIMITS, SCORING, TIMERS, WHEN } from '@guess-wh/shared'
+import { createPortal } from 'react-dom'
+import { AnimatePresence, motion } from 'motion/react'
+import SegmentedTabs from './ui/SegmentedTabs'
 
 const TABS = ['Basics', 'Modes', 'Scoring'] as const
 type Tab = (typeof TABS)[number]
@@ -37,7 +40,7 @@ const MODE_INFO = [
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <h3 className="font-semibold text-white">{title}</h3>
+      <h3 className="font-semibold text-slate-500">{title}</h3>
       <div className="space-y-2 text-slate-300">{children}</div>
     </section>
   )
@@ -101,7 +104,7 @@ function Modes() {
     <div className="space-y-3">
       {MODE_INFO.map((m) => (
         <div key={m.name} className="space-y-1 rounded-lg bg-slate-900 p-3">
-          <p className="font-semibold text-white">
+          <p className="font-semibold text-slate-500">
             {m.icon} {m.name}
           </p>
           <p className="text-slate-300">
@@ -186,56 +189,61 @@ export default function HowToPlay({
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className={className}>
+      <button type="button" onClick={() => setOpen(true)} className={className}>
         How to play
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
-          onClick={() => setOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="How to play"
-            onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-t-2xl bg-slate-800 text-sm sm:rounded-2xl"
-          >
-            <div className="flex items-center justify-between px-4 pt-4">
-              <h2 className="text-lg font-bold">How to play</h2>
-              <button
-                onClick={() => setOpen(false)}
-                aria-label="Close"
-                className="rounded px-2 text-2xl leading-none text-slate-400 hover:text-white"
+      {createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
+              onClick={() => setOpen(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label="How to play"
+                onClick={(e) => e.stopPropagation()}
+                initial={{ y: 60 }}
+                animate={{ y: 0 }}
+                exit={{ y: 60 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                className="flex h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl bg-slate-800 text-sm sm:h-[36rem] sm:max-h-[85dvh] sm:rounded-3xl"
               >
-                ×
-              </button>
-            </div>
+                <div className="flex items-center justify-between px-4 pt-4">
+                  <h2 className="text-lg font-bold">How to play</h2>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close"
+                    className="rounded px-2 text-2xl leading-none text-slate-400 hover:text-slate-100"
+                  >
+                    ×
+                  </button>
+                </div>
 
-            <div role="tablist" className="grid grid-cols-3 gap-2 p-4">
-              {TABS.map((t) => (
-                <button
-                  key={t}
-                  role="tab"
-                  aria-selected={tab === t}
-                  onClick={() => setTab(t)}
-                  className={`rounded-lg py-1.5 font-semibold ${
-                    tab === t ? 'bg-blue-600' : 'bg-slate-900 hover:bg-slate-700'
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
+                <div className="p-4">
+                  <SegmentedTabs
+                    options={TABS.map((t) => ({ value: t, label: t }))}
+                    value={tab}
+                    onChange={setTab}
+                  />
+                </div>
 
-            <div className="overflow-y-auto px-4 pb-4">
-              {tab === 'Basics' && <Basics />}
-              {tab === 'Modes' && <Modes />}
-              {tab === 'Scoring' && <Scoring />}
-            </div>
-          </div>
-        </div>
+                <div className="overflow-y-auto px-4 pb-4">
+                  {tab === 'Basics' && <Basics />}
+                  {tab === 'Modes' && <Modes />}
+                  {tab === 'Scoring' && <Scoring />}
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
       )}
     </>
   )

@@ -64,6 +64,7 @@ interface GameState {
   dismissNotice: () => void;
 
   playAgain: () => Promise<Ack>;
+  endedCode: string | null; // room we were just removed from
 }
 
 export const useGame = create<GameState>((set) => {
@@ -80,7 +81,7 @@ export const useGame = create<GameState>((set) => {
         token: res.token,
       };
       saveSession(session);
-      set({ session, notice: null });
+      set({ session, notice: null, endedCode: null });
     }
     return res;
   }
@@ -90,6 +91,7 @@ export const useGame = create<GameState>((set) => {
     session: loadSession(),
     connected: socket.connected,
     notice: null,
+    endedCode: null,
     clockOffset: 0,
     feed: [],
     turnPrivate: null,
@@ -128,6 +130,7 @@ export const useGame = create<GameState>((set) => {
 });
 
 function resetWithNotice(notice: string) {
+  const endedCode = useGame.getState().session?.code ?? null;
   clearSession();
   useGame.setState({
     session: null,
@@ -135,6 +138,7 @@ function resetWithNotice(notice: string) {
     feed: [],
     turnPrivate: null,
     notice,
+    endedCode,
   });
 }
 

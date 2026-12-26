@@ -1,44 +1,47 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { motion, MotionConfig } from 'motion/react'
-import { LIMITS } from '@guess-wh/shared'
-import ProfileForm from '../components/profile/ProfileForm'
-import CodeInput from '../components/ui/CodeInput'
-import SegmentedTabs from '../components/ui/SegmentedTabs'
-import { useGame } from '../store/game'
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, MotionConfig } from "motion/react";
+import { LIMITS } from "@guess-wh/shared";
+import ProfileForm from "../components/profile/ProfileForm";
+import CodeInput from "../components/ui/CodeInput";
+import SegmentedTabs from "../components/ui/SegmentedTabs";
+import { useGame } from "../store/game";
 
 const MODES = [
-  { value: 'create', label: 'Create room' },
-  { value: 'join', label: 'Join room' },
-] as const
+  { value: "create", label: "Create room" },
+  { value: "join", label: "Join room" },
+] as const;
 
 const ROUNDS = [
-  { label: 'Who?', tilt: -5 },
-  { label: 'What?', tilt: 3 },
-  { label: 'When?', tilt: -2 },
-  { label: 'Where?', tilt: 4 },
-]
+  { label: "Who?", tilt: -5 },
+  { label: "What?", tilt: 3 },
+  { label: "When?", tilt: -2 },
+  { label: "Where?", tilt: 4 },
+];
 
 export default function Home() {
-  const navigate = useNavigate()
-  const { snapshot, notice, dismissNotice, create, join } = useGame()
-  const [mode, setMode] = useState<'create' | 'join'>('create')
-  const [code, setCode] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const navigate = useNavigate();
+  const { snapshot, notice, dismissNotice, create, join } = useGame();
+  const [mode, setMode] = useState<"create" | "join">("create");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Auto-rejoin succeeded: go straight back to the room
   useEffect(() => {
-    if (snapshot) navigate(`/room/${snapshot.code}`, { replace: true })
-  }, [snapshot, navigate])
+    if (snapshot) navigate(`/room/${snapshot.code}`, { replace: true });
+  }, [snapshot, navigate]);
 
   async function submit(nickname: string, avatar: string) {
-    setBusy(true)
-    setError(null)
-    const res = mode === 'create' ? await create(nickname, avatar) : await join(code, nickname, avatar)
-    setBusy(false)
-    if (res.ok) navigate(`/room/${res.code}`)
-    else setError(res.error)
+    setBusy(true);
+    setError(null);
+    const res =
+      mode === "create"
+        ? await create(nickname, avatar)
+        : await join(code, nickname, avatar);
+    setBusy(false);
+    if (res.ok) navigate(`/room/${res.code}`);
+    else setError(res.error);
   }
 
   return (
@@ -55,7 +58,7 @@ export default function Home() {
                   key={r.label}
                   initial={{ opacity: 0, y: -16, rotate: 0 }}
                   animate={{ opacity: 1, y: 0, rotate: r.tilt }}
-                  transition={{ type: 'spring', delay: i * 0.1 }}
+                  transition={{ type: "spring", delay: i * 0.1 }}
                   className="rounded-lg border-2 border-slate-600 bg-slate-800 px-3 py-1 font-display font-semibold"
                 >
                   {r.label}
@@ -69,26 +72,45 @@ export default function Home() {
 
           <section className="space-y-5 rounded-3xl border-2 border-slate-700 bg-slate-800 p-4 shadow-[0_8px_0_var(--color-slate-600)] sm:p-6">
             {notice && (
-              <div role="status" className="flex items-center justify-between gap-3 rounded-xl border-2 border-amber-300/40 bg-amber-300/10 px-4 py-2 font-bold text-amber-300">
+              <div
+                role="status"
+                className="flex items-center justify-between gap-3 rounded-xl border-2 border-amber-300/40 bg-amber-300/10 px-4 py-2 font-bold text-amber-300"
+              >
                 <span>{notice}</span>
-                <button type="button" aria-label="Dismiss" onClick={dismissNotice}>✕</button>
+                <button
+                  type="button"
+                  aria-label="Dismiss"
+                  onClick={dismissNotice}
+                >
+                  ✕
+                </button>
               </div>
             )}
 
             <SegmentedTabs
               options={MODES}
               value={mode}
-              onChange={(m) => { setMode(m); setError(null) }}
+              onChange={(m) => {
+                setMode(m);
+                setError(null);
+              }}
             />
 
             <ProfileForm
-              submitLabel={mode === 'create' ? 'Create room' : 'Join room'}
+              submitLabel={mode === "create" ? "Create room" : "Join room"}
               busy={busy}
               error={error}
               onSubmit={submit}
+              ready={
+                mode === "create" || code.length === LIMITS.ROOM_CODE_LENGTH
+              }
             >
-              {mode === 'join' && (
-                <CodeInput length={LIMITS.ROOM_CODE_LENGTH} value={code} onChange={setCode} />
+              {mode === "join" && (
+                <CodeInput
+                  length={LIMITS.ROOM_CODE_LENGTH}
+                  value={code}
+                  onChange={setCode}
+                />
               )}
             </ProfileForm>
           </section>
@@ -99,5 +121,5 @@ export default function Home() {
         </footer>
       </div>
     </MotionConfig>
-  )
+  );
 }

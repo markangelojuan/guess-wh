@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { LIMITS } from '@guess-wh/shared'
-import { AVATARS } from '../avatars'
+import { AVATARS } from '../../avatars'
 import AvatarPicker from './AvatarPicker'
-import MagneticButton from './ui/MagneticButton'
-import TextField from './ui/TextField'
+import MagneticButton from '../ui/MagneticButton'
+import TextField from '../ui/TextField'
 
 interface Props {
   submitLabel: string

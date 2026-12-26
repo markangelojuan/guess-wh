@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import type { RoomSnapshot } from '@guess-wh/shared'
-import { EMPTY_DATE, formatWhen, toDateString } from '../dates'
-import { useGame } from '../store/game'
-import DateSelect from './DateSelect'
-import Clue from './game/Clue'
-import GuessLayout from './game/GuessLayout'
-import MagneticButton from './ui/MagneticButton'
+import { EMPTY_DATE, formatWhen, toDateString } from '../../../dates'
+import { useGame } from '../../../store/game'
+import DateSelect from '../DateSelect'
+import Clue from './Clue'
+import GuessLayout from './GuessLayout'
+import MagneticButton from '../../ui/MagneticButton'
 
 export default function GuessWhen({ snapshot }: { snapshot: RoomSnapshot }) {
   const { feed, submitGuess } = useGame()

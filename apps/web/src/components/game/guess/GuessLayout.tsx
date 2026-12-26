@@ -1,9 +1,9 @@
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { RoomSnapshot } from '@guess-wh/shared'
-import { useGame } from '../../store/game'
+import { useGame } from '../../../store/game'
 import GuessFeed, { type FeedItem } from './GuessFeed'
-import StageCard from './StageCard'
+import StageCard from '../StageCard'
 
 interface Props {
   snapshot: RoomSnapshot

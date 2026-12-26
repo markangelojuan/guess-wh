@@ -1,5 +1,5 @@
 import type { WhenPrecision } from '@guess-wh/shared'
-import { daysIn, type DateParts } from '../dates'
+import { daysIn, type DateParts } from '../../dates'
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']

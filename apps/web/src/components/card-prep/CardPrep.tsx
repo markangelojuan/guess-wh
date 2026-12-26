@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { motion, MotionConfig } from 'motion/react'
 import { TIMERS, type RoomSnapshot } from '@guess-wh/shared'
-import { useGame } from '../store/game'
-import Timer from './Timer'
+import { useGame } from '../../store/game'
+import Timer from '../shared/Timer'
 import CardUpload from './CardUpload'
-import HoldButton from './ui/HoldButton'
+import HoldButton from '../ui/HoldButton'
 
 const card = 'rounded-3xl border-2 border-slate-700 bg-slate-800 p-4 shadow-[0_6px_0_var(--color-slate-600)] sm:p-5'
 

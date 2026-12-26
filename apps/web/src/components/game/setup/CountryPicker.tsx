@@ -1,6 +1,6 @@
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import { COUNTRIES, COUNTRY_BY_CODE, type Country } from '@guess-wh/shared'
-import Flag from './Flag'
+import Flag from '../Flag'
 
 const norm = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}]/gu, '')

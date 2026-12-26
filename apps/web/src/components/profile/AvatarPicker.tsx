@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { AVATARS } from '../avatars'
+import { AVATARS } from '../../avatars'
 
 interface Props {
   value: string

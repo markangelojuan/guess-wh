@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { LIMITS, type RoomSnapshot } from '@guess-wh/shared'
-import { useGame } from '../store/game'
-import { photoSrc } from '../socket'
-import Blanks from './Blanks'
-import Flag from './Flag'
-import Clue from './game/Clue'
-import Frame from './game/Frame'
-import GuessLayout from './game/GuessLayout'
-import MagneticButton from './ui/MagneticButton'
-import TextField from './ui/TextField'
+import { useGame } from '../../../store/game'
+import { photoSrc } from '../../../socket'
+import Blanks from '../Blanks'
+import Flag from '../Flag'
+import Clue from './Clue'
+import Frame from '../Frame'
+import GuessLayout from './GuessLayout'
+import MagneticButton from '../../ui/MagneticButton'
+import TextField from '../../ui/TextField'
 
 export default function GuessPanel({ snapshot }: { snapshot: RoomSnapshot }) {
   const { feed, submitGuess } = useGame()

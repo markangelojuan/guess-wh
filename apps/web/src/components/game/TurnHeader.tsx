@@ -1,6 +1,6 @@
 import { SCORING, type RoomSnapshot } from '@guess-wh/shared'
-import HowToPlay from '../HowToPlay'
-import Timer from '../Timer'
+import HowToPlay from '../shared/HowToPlay'
+import Timer from '../shared/Timer'
 import { MODES } from './modes'
 
 interface Props {

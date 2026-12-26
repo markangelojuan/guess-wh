@@ -40,7 +40,6 @@ export const SCORING = {
   SETTER_PENALTY_TOO_EASY: -50, // reached when everyone solves it
   SETTER_PENALTY_TIMEOUT: -100,
   BANDS_MIN_GUESSERS: 3, // below this, ratios are meaningless
-  WHEN_PARTIAL_CREDIT: true,
 } as const;
 
 export const MATCHING = {
@@ -53,9 +52,6 @@ export const ANSWER_CHARS_REGEX = /^[\p{L} ]+$/u
 
 export const WHEN = {
   YEAR_MIN: 1000,
-  // distance at which closeness hits 0, in years / months / days
-  ZERO_AT: { year: 10, month: 24, day: 365 },
-  SOLVED_MIN_CLOSENESS: 0.5,
 } as const;
 
 export const UPLOAD_PATH = "/upload";

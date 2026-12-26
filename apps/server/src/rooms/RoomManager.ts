@@ -41,6 +41,7 @@ export class RoomManager {
       hostId: player.id,
       turnOrder: [],
       createdAt: Date.now(),
+      phaseStartedAt: Date.now(),
       schedule: [],
       roundSize: 0,
       turnIndex: -1,
@@ -161,9 +162,43 @@ export class RoomManager {
     return { ok: true };
   }
 
-  expired(maxAgeMs: number): Room[] {
+  // Podium -> lobby: same code, players and settings; game state starts fresh
+  playAgain(room: Room, hostId: string): Result<object> {
+    if (room.hostId !== hostId)
+      return { ok: false, error: "Only the host can restart" };
+    if (room.phase !== "PODIUM")
+      return { ok: false, error: "The game is not over yet" };
+
+    clearTimers(room);
+    room.phase = "LOBBY";
+    room.phaseStartedAt = Date.now();
+    room.turnOrder = [];
+    room.schedule = [];
+    room.roundSize = 0;
+    room.turnIndex = -1;
+    room.turn = null;
+    room.result = null;
+    room.endsAt = null;
+    room.usedWords.clear();
+    for (const p of room.players.values()) {
+      p.score = 0;
+      p.hasCard = false;
+      p.cardDone = false;
+      p.whoUsed = false;
+    }
+    return { ok: true };
+  }
+
+  // Too old overall, or sitting in the lobby / on the podium with nothing happening
+  expired(maxAgeMs: number, maxIdleMs: number): Room[] {
     const now = Date.now();
-    return [...this.rooms.values()].filter((r) => now - r.createdAt > maxAgeMs);
+    return [...this.rooms.values()].filter((r) => {
+      const idle = r.phase === "LOBBY" || r.phase === "PODIUM";
+      return (
+        now - r.createdAt > maxAgeMs ||
+        (idle && now - r.phaseStartedAt > maxIdleMs)
+      );
+    });
   }
 
   destroy(room: Room): void {

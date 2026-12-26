@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion, MotionConfig } from 'motion/react'
-import Lobby from '../components/Lobby'
-import ProfileForm from '../components/ProfileForm'
+import Lobby from '../components/lobby/Lobby'
+import ProfileForm from '../components/profile/ProfileForm'
 import { useGame } from '../store/game'
-import CardPrep from '../components/CardPrep'
-import Podium from '../components/Podium'
-import Game from '../components/Game'
+import CardPrep from '../components/card-prep/CardPrep'
+import Podium from '../components/podium/Podium'
+import Game from '../components/game/Game'
 
 export default function Room() {
   const { code = '' } = useParams()

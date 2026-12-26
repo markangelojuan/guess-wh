@@ -28,7 +28,6 @@ export interface ServerTurn {
   solved: Map<string, number>; // playerId -> points earned
   revealed: Set<number>; // hint letter positions
   precision?: WhenPrecision;
-  locked: Map<string, { date: string; closeness: number; points: number }>; // WHEN guesses
   photoStage?: number; // WHO: currently unlocked stage
   flagCode?: string; // WHERE: ISO code of the flag shown
   accepted?: string[]; // WHERE: country name plus aliases
@@ -52,6 +51,8 @@ export interface Room {
   endsAt: number | null;
   timers: NodeJS.Timeout[];
   usedWords: Set<string>;
+
+  phaseStartedAt: number; // used to close idle rooms
 }
 
 export type Result<T> = ({ ok: true } & T) | { ok: false; error: string };

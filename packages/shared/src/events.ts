@@ -11,6 +11,7 @@ export const C2S = {
   TURN_SWAP_WHO: 'turn:swapWho',
   TURN_SUBMIT_SETUP: 'turn:submitSetup',
   GUESS_SUBMIT: 'guess:submit',
+  ROOM_PLAY_AGAIN: 'room:playAgain',
 } as const
 
 export const S2C = {

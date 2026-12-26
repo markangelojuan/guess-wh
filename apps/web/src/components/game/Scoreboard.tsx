@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import type { RoomSnapshot } from '@guess-wh/shared'
-import { useGame } from '../store/game'
+import { useGame } from '../../store/game'
 
 export default function Scoreboard({ snapshot }: { snapshot: RoomSnapshot }) {
   const myId = useGame((s) => s.session?.playerId)

@@ -27,7 +27,14 @@ function emitAck<T = object>(
     socket
       .timeout(5000)
       .emit(event, payload, (err: Error | null, res: Ack<T>) => {
-        resolve(err ? { ok: false, error: "Server did not respond. Try again in a few seconds." } : res);
+        resolve(
+          err
+            ? {
+                ok: false,
+                error: "Server did not respond. Try again in a few seconds.",
+              }
+            : res,
+        );
       });
   });
 }
@@ -49,12 +56,14 @@ interface GameState {
   close: () => Promise<Ack>;
   start: () => Promise<Ack>;
   skipCard: () => Promise<Ack>;
-    readyCard: () => Promise<Ack>
-  swapWho: () => Promise<Ack>
+  readyCard: () => Promise<Ack>;
+  swapWho: () => Promise<Ack>;
   submitSetup: (setup: Setup) => Promise<Ack>;
   submitGuess: (guess: string | { date: string }) => Promise<Ack>;
   leave: () => void;
   dismissNotice: () => void;
+
+  playAgain: () => Promise<Ack>;
 }
 
 export const useGame = create<GameState>((set) => {
@@ -97,9 +106,10 @@ export const useGame = create<GameState>((set) => {
     updateSettings: (settings) => emitAck(C2S.SETTINGS_UPDATE, settings),
     kick: (playerId) => emitAck(C2S.ROOM_KICK, { playerId }),
     close: () => emitAck(C2S.ROOM_CLOSE),
+    playAgain: () => emitAck(C2S.ROOM_PLAY_AGAIN),
     start: () => emitAck(C2S.GAME_START),
     skipCard: () => emitAck(C2S.CARD_SKIP),
-        readyCard: () => emitAck(C2S.CARD_READY),
+    readyCard: () => emitAck(C2S.CARD_READY),
     swapWho: () => emitAck(C2S.TURN_SWAP_WHO),
     submitSetup: (setup) => emitAck(C2S.TURN_SUBMIT_SETUP, setup),
     submitGuess: (guess) => emitAck(C2S.GUESS_SUBMIT, guess),
@@ -155,7 +165,7 @@ socket.on(S2C.GUESS_CLOSE, () => {
 socket.on(S2C.ROOM_KICKED, () =>
   resetWithNotice("You were kicked from the room"),
 );
-socket.on(S2C.ROOM_CLOSED, () => resetWithNotice("The host closed the room"));
+socket.on(S2C.ROOM_CLOSED, () => resetWithNotice("The room was closed"));
 
 socket.on("disconnect", () => useGame.setState({ connected: false }));
 

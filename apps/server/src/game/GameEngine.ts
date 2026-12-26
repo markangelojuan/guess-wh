@@ -16,7 +16,7 @@ import {
 } from "@guess-wh/shared";
 import { pickWords } from "../content/words";
 import type { Result, Room, ServerTurn } from "../rooms/types";
-import { closeness, toUnits } from "./dates";
+import { toUnits } from "./dates";
 import { isClean } from "../utils/filter";
 import { newId } from "../utils/ids";
 import { shuffle } from "../utils/random";
@@ -140,9 +140,9 @@ export class GameEngine {
     if (room.phase !== "GUESSING" || !turn?.answer)
       return fail("Not accepting guesses");
     if (playerId === turn.setterId) return fail("The setter cannot guess");
+    if (turn.solved.has(playerId)) return fail("You already solved this one");
     if (turn.mode === "WHEN")
       return this.submitWhenGuess(room, turn, playerId, payload);
-    if (turn.solved.has(playerId)) return fail("You already solved this one");
 
     const parsed = guessSchema.safeParse(payload);
     if (!parsed.success || typeof parsed.data !== "string")
@@ -151,13 +151,7 @@ export class GameEngine {
 
     const accepted = turn.accepted ?? [turn.answer];
     if (isCorrectAny(guess, accepted)) {
-      const timeLeft =
-        ((room.endsAt ?? Date.now()) - Date.now()) / turn.guessMs;
-      const pts = this.guesserScore(room, timeLeft);
-      turn.solved.set(playerId, pts);
-      room.players.get(playerId)!.score += pts;
-      this.feed(room, { playerId, kind: "correct" }); // no text: never reveals the answer
-      if (!this.checkProgress(room)) this.io.broadcast(room);
+      this.markSolved(room, turn, playerId);
     } else if (isCloseAny(guess, accepted)) {
       // Private only: showing it publicly would leak a near-copy of the answer
       this.io.toPlayer(room, playerId, S2C.FEED_ENTRY, {
@@ -179,7 +173,6 @@ export class GameEngine {
     playerId: string,
     payload: unknown,
   ): Result<object> {
-    if (turn.solved.has(playerId)) return fail("You already solved this one");
     const parsed = guessSchema.safeParse(payload);
     if (!parsed.success || typeof parsed.data === "string")
       return fail("Pick a date");
@@ -188,34 +181,26 @@ export class GameEngine {
     const { date } = parsed.data;
     const guess = toUnits(date, precision);
     if (guess === null) return fail("Invalid date");
-
     const answer = toUnits(turn.answer!, precision)!;
-    const c = closeness(guess, answer, precision);
-    const timeLeft = ((room.endsAt ?? Date.now()) - Date.now()) / turn.guessMs;
-
-    // Keep the closest date and the highest score (locked = best guess so far)
-    const prev = turn.locked.get(playerId);
-    const points = Math.max(
-      Math.round(this.guesserScore(room, timeLeft) * c),
-      prev?.points ?? 0,
-    );
-    turn.locked.set(
-      playerId,
-      !prev || c > prev.closeness
-        ? { date, closeness: c, points }
-        : { ...prev, points },
-    );
 
     if (guess === answer) {
-      turn.solved.set(playerId, points);
-      this.feed(room, { playerId, kind: "correct" });
-      if (!this.checkProgress(room)) this.io.broadcast(room);
+      this.markSolved(room, turn, playerId);
     } else {
       this.feed(room, { playerId, kind: "guess", text: date });
       if (Math.abs(guess - answer) === 1)
         this.io.toPlayer(room, playerId, S2C.GUESS_CLOSE);
     }
     return OK;
+  }
+
+  // Same scoring for every mode: the faster the correct answer, the more points
+  private markSolved(room: Room, turn: ServerTurn, playerId: string): void {
+    const timeLeft = ((room.endsAt ?? Date.now()) - Date.now()) / turn.guessMs;
+    const pts = this.guesserScore(room, timeLeft);
+    turn.solved.set(playerId, pts);
+    room.players.get(playerId)!.score += pts;
+    this.feed(room, { playerId, kind: "correct" }); // no text: never reveals the answer
+    if (!this.checkProgress(room)) this.io.broadcast(room);
   }
 
   // Call after a player is kicked, removed, or disconnects
@@ -275,6 +260,7 @@ export class GameEngine {
   ) {
     clearTimers(room); // each phase owns all timers; this also cancels hint timers
     room.phase = phase;
+    room.phaseStartedAt = Date.now();
     room.endsAt = ms === null ? null : Date.now() + ms;
     if (ms !== null && onEnd) addTimer(room, ms, onEnd);
   }
@@ -350,7 +336,6 @@ export class GameEngine {
       eligible: 0,
       solved: new Map(),
       revealed: new Set(),
-      locked: new Map(),
     };
 
     this.setPhase(room, "TURN_DEAL", TIMERS.DEAL_MS, () =>
@@ -460,16 +445,7 @@ export class GameEngine {
 
   private endGuessing(room: Room): void {
     const turn = room.turn!;
-    const deltas: Record<string, number> = {};
-    for (const [id, g] of turn.locked) {
-      const player = room.players.get(id);
-      if (!player) continue;
-      player.score += g.points;
-      deltas[id] = g.points;
-      if (g.closeness >= WHEN.SOLVED_MIN_CLOSENESS)
-        turn.solved.set(id, g.points);
-    }
-    for (const [id, pts] of turn.solved) deltas[id] = pts;
+    const deltas: Record<string, number> = Object.fromEntries(turn.solved);
 
     const setter = room.players.get(turn.setterId);
     if (setter) {
@@ -486,11 +462,6 @@ export class GameEngine {
       answer: turn.answer ?? "",
       solvedBy: [...turn.solved.keys()],
       deltas,
-      whenGuesses: [...turn.locked].map(([playerId, g]) => ({
-        playerId,
-        date: g.date,
-        closeness: g.closeness,
-      })),
       fullPhotoUrl: fullId ? photoPath(fullId) : undefined,
     });
   }

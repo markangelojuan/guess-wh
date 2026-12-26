@@ -193,6 +193,11 @@ io.on("connection", (socket) => {
   handle(socket, C2S.GUESS_SUBMIT, ({ room, player }, p) =>
     engine.submitGuess(room, player.id, p),
   );
+  handle(socket, C2S.ROOM_PLAY_AGAIN, ({ room, player }) => {
+    const res = rooms.playAgain(room, player.id);
+    if (res.ok) broadcast(room);
+    return res;
+  });
 
   socket.on("disconnect", () => {
     const ctx = context(socket);
@@ -213,10 +218,12 @@ io.on("connection", (socket) => {
 });
 
 // Safety net: force-close rooms that outlive any realistic game
-const MAX_ROOM_AGE_MS = 8 * 60 * 60 * 1000
+const MAX_ROOM_AGE_MS = 8 * 60 * 60 * 1000;
+const MAX_IDLE_MS = 60 * 60 * 1000;
+
 setInterval(
   () => {
-    for (const room of rooms.expired(MAX_ROOM_AGE_MS)) {
+    for (const room of rooms.expired(MAX_ROOM_AGE_MS, MAX_IDLE_MS)) {
       io.to(room.code).emit(S2C.ROOM_CLOSED);
       io.in(room.code).socketsLeave(room.code);
       deleteRoomCards(room.code);

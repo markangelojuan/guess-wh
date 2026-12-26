@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { WhenPrecision } from '@guess-wh/shared'
-import { EMPTY_DATE, toDateString } from '../dates'
-import { useGame } from '../store/game'
-import DateSelect from './DateSelect'
-import ClueInput from './game/ClueInput'
-import SetupLayout from './game/SetupLayout'
-import SegmentedTabs from './ui/SegmentedTabs'
+import { EMPTY_DATE, toDateString } from '../../../dates'
+import { useGame } from '../../../store/game'
+import DateSelect from '../DateSelect'
+import ClueInput from './ClueInput'
+import SetupLayout from './SetupLayout'
+import SegmentedTabs from '../../ui/SegmentedTabs'
 
 const PRECISIONS = [
   { value: 'year', label: 'Year' },

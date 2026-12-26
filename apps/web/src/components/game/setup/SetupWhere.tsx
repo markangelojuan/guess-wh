@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useGame } from '../store/game'
+import { useGame } from '../../../store/game'
 import CountryPicker from './CountryPicker'
-import Flag from './Flag'
-import Frame from './game/Frame'
-import SetupLayout from './game/SetupLayout'
+import Flag from '../Flag'
+import Frame from '../Frame'
+import SetupLayout from './SetupLayout'
 
 export default function SetupWhere() {
   const { submitSetup } = useGame()

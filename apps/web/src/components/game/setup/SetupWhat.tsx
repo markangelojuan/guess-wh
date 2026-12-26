@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { useGame } from '../store/game'
-import ClueInput from './game/ClueInput'
-import SetupLayout from './game/SetupLayout'
-import StageCard from './game/StageCard'
+import { useGame } from '../../../store/game'
+import ClueInput from './ClueInput'
+import SetupLayout from './SetupLayout'
+import StageCard from '../StageCard'
 
 export default function SetupWhat() {
   const { turnPrivate, submitSetup } = useGame()

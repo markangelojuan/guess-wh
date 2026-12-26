@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import MagneticButton from '../ui/MagneticButton'
-import StageCard from './StageCard'
+import MagneticButton from '../../ui/MagneticButton'
+import StageCard from '../StageCard'
 
 interface Props {
   title: string

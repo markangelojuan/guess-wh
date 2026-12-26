@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { LIMITS, TIMERS, type RoomSnapshot } from "@guess-wh/shared";
-import { useGame } from "../store/game";
-import HowToPlay from "./HowToPlay";
-import HoldButton from "./ui/HoldButton";
-import RoundPicker from "./ui/RoundPicker";
-import TiltSlider from "./ui/TiltSlider";
+import { useGame } from "../../store/game";
+import HowToPlay from "../shared/HowToPlay";
+import HoldButton from "../ui/HoldButton";
+import RoundPicker from "./RoundPicker";
+import TiltSlider from "../ui/TiltSlider";
 
 const card =
   "rounded-3xl border-2 border-slate-700 bg-slate-800 p-4 shadow-[0_6px_0_var(--color-slate-600)] sm:p-5";

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { LIMITS, UPLOAD_PATH } from '@guess-wh/shared'
-import { SERVER_URL } from '../socket'
-import { useGame } from '../store/game'
-import { shrinkPhoto } from '../compress'
-import PhotoPicker from './ui/PhotoPicker'
-import ProgressButton from './ui/ProgressButton'
+import { SERVER_URL } from '../../socket'
+import { useGame } from '../../store/game'
+import { shrinkPhoto } from '../../compress'
+import PhotoPicker from '../ui/PhotoPicker'
+import ProgressButton from '../ui/ProgressButton'
 
 // fetch can't report upload progress, XMLHttpRequest can
 function send(form: FormData, onProgress: (p: number) => void) {

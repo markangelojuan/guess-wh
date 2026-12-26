@@ -1,13 +1,13 @@
 import { motion } from 'motion/react'
 import type { RoomSnapshot } from '@guess-wh/shared'
-import { formatWhen } from '../dates'
-import { photoSrc } from '../socket'
-import { useGame } from '../store/game'
+import { formatWhen } from '../../dates'
+import { photoSrc } from '../../socket'
+import { useGame } from '../../store/game'
 import Blanks from './Blanks'
 import Flag from './Flag'
-import Confetti from './game/Confetti'
-import Frame from './game/Frame'
-import StageCard from './game/StageCard'
+import Confetti from '../ui/Confetti'
+import Frame from './Frame'
+import StageCard from './StageCard'
 
 const panel = 'rounded-3xl border-2 border-slate-700 bg-slate-800 p-3 shadow-[0_6px_0_var(--color-slate-600)] sm:p-4'
 const list = 'max-h-80 space-y-1.5 overflow-y-auto overscroll-contain p-1'
@@ -61,32 +61,6 @@ export default function Reveal({ snapshot }: { snapshot: RoomSnapshot }) {
         </StageCard>
       )}
 
-      {precision && result.whenGuesses && result.whenGuesses.length > 0 && (
-        <section className={panel}>
-          <h3 className="mb-2 text-center text-lg font-semibold">How close?</h3>
-          <ul className={list}>
-            {[...result.whenGuesses]
-              .sort((a, b) => b.closeness - a.closeness)
-              .map((g, i) => (
-                <li key={g.playerId} className="relative overflow-hidden rounded-2xl bg-slate-900 px-3 py-2 text-sm">
-                  <motion.span
-                    aria-hidden
-                    className="absolute inset-0 origin-left bg-brand-400/25"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: g.closeness }}
-                    transition={{ delay: Math.min(i, 8) * 0.1, duration: 0.6 }}
-                  />
-                  <span className="relative flex justify-between gap-2">
-                    <span className="min-w-0 truncate font-bold">
-                      {nameOf(g.playerId)}: {formatWhen(g.date, precision)}
-                    </span>
-                    <span className="shrink-0 text-slate-400">{Math.round(g.closeness * 100)}% close</span>
-                  </span>
-                </li>
-              ))}
-          </ul>
-        </section>
-      )}
 
       <section className={panel}>
         <h3 className="mb-2 text-center text-lg font-semibold">Points this turn</h3>

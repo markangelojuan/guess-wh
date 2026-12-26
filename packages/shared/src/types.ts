@@ -32,12 +32,6 @@ export interface RoomSettings {
   guessSeconds: number;
 }
 
-export interface WhenGuessResult {
-  playerId: string;
-  date: string;
-  closeness: number; // 0..1
-}
-
 // What guessers are allowed to see during a turn (never the answer)
 export interface PublicTurn {
   index: number;
@@ -62,7 +56,6 @@ export interface TurnResult {
   solvedBy: string[];
   deltas: Record<string, number>; // playerId -> points gained this turn
   setterTimedOut?: boolean;
-  whenGuesses?: WhenGuessResult[];
 }
 
 export interface TurnPrivate {

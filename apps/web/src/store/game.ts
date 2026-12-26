@@ -31,7 +31,7 @@ function emitAck<T = object>(
           err
             ? {
                 ok: false,
-                error: "Server did not respond. Try again in a few seconds.",
+                error: "Server did not respond. Please try again in 30 seconds.",
               }
             : res,
         );

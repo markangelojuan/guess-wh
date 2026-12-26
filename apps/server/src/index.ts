@@ -13,7 +13,12 @@ const PORT = Number(process.env.PORT ?? 3001);
 
 const app = Fastify({ logger: false });
 await app.register(cors, { origin: true });
-app.get("/health", async () => ({ ok: true }));
+app.get("/health", async (request) => {
+  console.log(
+    `[health] ping at ${new Date().toISOString()} from ${request.headers["user-agent"]}`,
+  );
+  return { ok: true };
+});
 
 const io = new Server(app.server, { cors: { origin: true } });
 const rooms = new RoomManager();

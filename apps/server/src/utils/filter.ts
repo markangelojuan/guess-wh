@@ -1,5 +1,4 @@
-// Minimal placeholder blocklist for now
-const BLOCKED = ['badword1', 'badword2']
+const BLOCKED = ['nigga']
 
 const normalize = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')

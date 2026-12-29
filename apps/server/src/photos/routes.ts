@@ -7,6 +7,7 @@ import { getPhoto, saveCard } from "./store";
 
 const BLUR_SIGMAS = [28, 14, 6]; // stages 0..2, stage 3 is the sharp image
 const ALLOWED = ["jpeg", "png", "webp"];
+const SERVER_MAX_BYTES = 8 * 1024 * 1024;
 
 async function processPhoto(input: Buffer): Promise<Buffer[]> {
   const img = sharp(input, { limitInputPixels: 60_000_000 });
@@ -39,7 +40,7 @@ interface Deps {
 
 export async function registerPhotoRoutes(app: FastifyInstance, deps: Deps) {
   await app.register(multipart, {
-    limits: { fileSize: LIMITS.UPLOAD_MAX_BYTES, files: 1, fields: 8 },
+    limits: { fileSize: SERVER_MAX_BYTES, files: 1, fields: 8 },
   });
 
   app.post(UPLOAD_PATH, async (req, reply) => {
@@ -54,7 +55,7 @@ export async function registerPhotoRoutes(app: FastifyInstance, deps: Deps) {
     } catch {
       return reply.code(413).send({
         ok: false,
-        error: `Upload failed or photo too large (max ${LIMITS.UPLOAD_MAX_BYTES / 1024 / 1024} MB)`,
+        error: `Upload failed or photo too large (max ${SERVER_MAX_BYTES / 1024 / 1024} MB)`,
       });
     }
 
@@ -82,6 +83,16 @@ export async function registerPhotoRoutes(app: FastifyInstance, deps: Deps) {
       return reply
         .code(400)
         .send({ ok: false, error: "Use a JPG, PNG or WebP photo" });
+    }
+
+    if (
+      deps.getRoom(room.code) !== room ||
+      room.players.get(playerId) !== player ||
+      room.phase !== "CARD_PREP"
+    ) {
+      return reply
+        .code(409)
+        .send({ ok: false, error: "Card preparation has ended" });
     }
 
     saveCard(room.code, player.id, answer, stages);

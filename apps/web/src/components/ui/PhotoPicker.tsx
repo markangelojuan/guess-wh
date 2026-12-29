@@ -1,22 +1,29 @@
-import { AnimatePresence, motion } from 'motion/react'
-import { useState, type ReactNode } from 'react'
+import { AnimatePresence, motion } from "motion/react";
+import { useState, type ReactNode } from "react";
+import SmartImage from "./SmartImage";
 
 interface Props {
-  preview: string | null
-  saved: boolean
-  disabled?: boolean
-  onPick: (file: File) => void
-  children?: ReactNode // caption area
+  preview: string | null;
+  saved: boolean;
+  disabled?: boolean;
+  onPick: (file: File) => void;
+  children?: ReactNode; // caption area
 }
 
-const TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 /** A polaroid you can tap or drop a photo onto. */
-export default function PhotoPicker({ preview, saved, disabled, onPick, children }: Props) {
-  const [over, setOver] = useState(false)
+export default function PhotoPicker({
+  preview,
+  saved,
+  disabled,
+  onPick,
+  children,
+}: Props) {
+  const [over, setOver] = useState(false);
 
   function take(file?: File) {
-    if (file && !disabled && TYPES.includes(file.type)) onPick(file)
+    if (file && !disabled && TYPES.includes(file.type)) onPick(file);
   }
 
   return (
@@ -26,39 +33,37 @@ export default function PhotoPicker({ preview, saved, disabled, onPick, children
     >
       <label
         onDragOver={(e) => {
-          e.preventDefault()
-          setOver(true)
+          e.preventDefault();
+          setOver(true);
         }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => {
-          e.preventDefault()
-          setOver(false)
-          take(e.dataTransfer.files[0])
+          e.preventDefault();
+          setOver(false);
+          take(e.dataTransfer.files[0]);
         }}
         className={`relative flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded border-2 focus-within:border-brand-500 ${
-          preview ? 'border-transparent' : 'border-dashed border-slate-600'
-        } ${over ? 'border-brand-500 bg-brand-400/15' : 'bg-slate-900'}`}
+          preview ? "border-transparent" : "border-dashed border-slate-600"
+        } ${over ? "border-brand-500 bg-brand-400/15" : "bg-slate-900"}`}
       >
         <input
           type="file"
-          accept={TYPES.join(',')}
+          accept={TYPES.join(",")}
           disabled={disabled}
           onChange={(e) => {
-            take(e.target.files?.[0])
-            e.target.value = '' // lets the same file be picked again
+            take(e.target.files?.[0]);
+            e.target.value = ""; // lets the same file be picked again
           }}
           className="sr-only"
         />
         {preview ? (
           <>
-            <motion.img
-              key={preview}
+            <SmartImage
+              key={preview} // a new pick shows the skeleton again
               src={preview}
               alt="Your chosen photo"
-              initial={{ opacity: 0, filter: 'blur(16px)' }}
-              animate={{ opacity: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 0.8 }}
-              className="size-full object-cover"
+              className="size-full"
+              imgClassName="size-full object-cover"
             />
             <span className="absolute right-2 bottom-2 rounded-full bg-black/60 px-3 py-1 text-xs font-bold text-white">
               Change photo
@@ -74,9 +79,11 @@ export default function PhotoPicker({ preview, saved, disabled, onPick, children
               📸
             </motion.span>
             <span className="font-display text-lg font-semibold">
-              {saved ? 'Replace your photo' : 'Add a photo'}
+              {saved ? "Replace your photo" : "Add a photo"}
             </span>
-            <span className="text-xs text-slate-500">Tap or drop · JPG, PNG, WebP</span>
+            <span className="text-xs text-slate-500">
+              Tap or drop · JPG, PNG, WebP
+            </span>
           </span>
         )}
         <AnimatePresence>
@@ -94,5 +101,5 @@ export default function PhotoPicker({ preview, saved, disabled, onPick, children
       </label>
       {children}
     </motion.div>
-  )
+  );
 }

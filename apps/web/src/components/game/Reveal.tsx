@@ -1,33 +1,37 @@
-import { motion } from 'motion/react'
-import type { RoomSnapshot } from '@guess-wh/shared'
-import { formatWhen } from '../../dates'
-import { photoSrc } from '../../socket'
-import { useGame } from '../../store/game'
-import Blanks from './Blanks'
-import Flag from './Flag'
-import Confetti from '../ui/Confetti'
-import Frame from './Frame'
-import StageCard from './StageCard'
+import { motion } from "motion/react";
+import type { RoomSnapshot } from "@guess-wh/shared";
+import { formatWhen } from "../../dates";
+import { photoSrc } from "../../socket";
+import { useGame } from "../../store/game";
+import Blanks from "./Blanks";
+import Flag from "./Flag";
+import Confetti from "../ui/Confetti";
+import Frame from "./Frame";
+import StageCard from "./StageCard";
+import SmartImage from "../ui/SmartImage";
 
-const panel = 'rounded-3xl border-2 border-slate-700 bg-slate-800 p-3 shadow-[0_6px_0_var(--color-slate-600)] sm:p-4'
-const list = 'max-h-80 space-y-1.5 overflow-y-auto overscroll-contain p-1'
+const panel =
+  "rounded-3xl border-2 border-slate-700 bg-slate-800 p-3 shadow-[0_6px_0_var(--color-slate-600)] sm:p-4";
+const list = "max-h-80 space-y-1.5 overflow-y-auto overscroll-contain p-1";
 
 export default function Reveal({ snapshot }: { snapshot: RoomSnapshot }) {
-  const myId = useGame((s) => s.session?.playerId)
-  const result = snapshot.result
-  if (!result) return null
+  const myId = useGame((s) => s.session?.playerId);
+  const result = snapshot.result;
+  if (!result) return null;
 
-  const playerOf = (id: string) => snapshot.players.find((p) => p.id === id)
-  const nameOf = (id: string) => playerOf(id)?.nickname ?? '???'
-  const setterName = nameOf(snapshot.turn?.setterId ?? '')
-  const deltas = Object.entries(result.deltas).sort((a, b) => b[1] - a[1])
-  const precision = snapshot.turn?.whenPrecision
-  const answer = precision ? formatWhen(result.answer, precision) : result.answer
-  const iSolved = !!myId && !!snapshot.turn?.solvedIds.includes(myId)
+  const playerOf = (id: string) => snapshot.players.find((p) => p.id === id);
+  const nameOf = (id: string) => playerOf(id)?.nickname ?? "???";
+  const setterName = nameOf(snapshot.turn?.setterId ?? "");
+  const deltas = Object.entries(result.deltas).sort((a, b) => b[1] - a[1]);
+  const precision = snapshot.turn?.whenPrecision;
+  const answer = precision
+    ? formatWhen(result.answer, precision)
+    : result.answer;
+  const iSolved = !!myId && !!snapshot.turn?.solvedIds.includes(myId);
 
   // the answer on the same tiles used while guessing
-  const words = String(answer).split(' ').filter(Boolean)
-  const letters = Array.from(words.join(''))
+  const words = String(answer).split(" ").filter(Boolean);
+  const letters = Array.from(words.join(""));
 
   return (
     <div className="space-y-4">
@@ -47,7 +51,12 @@ export default function Reveal({ snapshot }: { snapshot: RoomSnapshot }) {
           </div>
           {result.fullPhotoUrl && (
             <Frame>
-              <img src={photoSrc(result.fullPhotoUrl)} alt={result.answer} className="max-h-72 max-w-full rounded" />
+              <SmartImage
+                src={photoSrc(result.fullPhotoUrl)}
+                alt={result.answer}
+                loadingClassName="size-56"
+                imgClassName="max-h-72 max-w-full"
+              />
             </Frame>
           )}
           {snapshot.turn?.flagCode && (
@@ -56,14 +65,17 @@ export default function Reveal({ snapshot }: { snapshot: RoomSnapshot }) {
             </Frame>
           )}
           {result.solvedBy.length === 0 && (
-            <p className="font-display text-lg font-semibold text-slate-400">🙈 Nobody got it!</p>
+            <p className="font-display text-lg font-semibold text-slate-400">
+              🙈 Nobody got it!
+            </p>
           )}
         </StageCard>
       )}
 
-
       <section className={panel}>
-        <h3 className="mb-2 text-center text-lg font-semibold">Points this turn</h3>
+        <h3 className="mb-2 text-center text-lg font-semibold">
+          Points this turn
+        </h3>
         <ul className={list}>
           {deltas.map(([id, pts], i) => (
             <motion.li
@@ -72,20 +84,22 @@ export default function Reveal({ snapshot }: { snapshot: RoomSnapshot }) {
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: Math.min(i, 8) * 0.1 }}
               className={`flex items-center gap-2 rounded-2xl bg-slate-900 px-3 py-1.5 ${
-                id === myId ? 'ring-2 ring-brand-500' : ''
+                id === myId ? "ring-2 ring-brand-500" : ""
               }`}
             >
               <span className="text-xl">{playerOf(id)?.avatar}</span>
               <span className="min-w-0 flex-1 truncate font-bold">
                 {nameOf(id)}
-                {id === snapshot.turn?.setterId && ' ✏️'}
+                {id === snapshot.turn?.setterId && " ✏️"}
               </span>
               <span
                 className={`rounded-full px-3 font-display font-semibold tabular-nums ${
-                  pts >= 0 ? 'bg-green-400/15 text-green-400' : 'bg-red-400/15 text-red-400'
+                  pts >= 0
+                    ? "bg-green-400/15 text-green-400"
+                    : "bg-red-400/15 text-red-400"
                 }`}
               >
-                {pts >= 0 ? '+' : ''}
+                {pts >= 0 ? "+" : ""}
                 {pts}
               </span>
             </motion.li>
@@ -93,5 +107,5 @@ export default function Reveal({ snapshot }: { snapshot: RoomSnapshot }) {
         </ul>
       </section>
     </div>
-  )
+  );
 }

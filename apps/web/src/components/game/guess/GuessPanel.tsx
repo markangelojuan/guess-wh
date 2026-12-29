@@ -1,31 +1,32 @@
-import { useState, type FormEvent } from 'react'
-import { LIMITS, type RoomSnapshot } from '@guess-wh/shared'
-import { useGame } from '../../../store/game'
-import { photoSrc } from '../../../socket'
-import Blanks from '../Blanks'
-import Flag from '../Flag'
-import Clue from './Clue'
-import Frame from '../Frame'
-import GuessLayout from './GuessLayout'
-import MagneticButton from '../../ui/MagneticButton'
-import TextField from '../../ui/TextField'
+import { useState, type FormEvent } from "react";
+import { LIMITS, type RoomSnapshot } from "@guess-wh/shared";
+import { useGame } from "../../../store/game";
+import { photoSrc } from "../../../socket";
+import Blanks from "../Blanks";
+import Flag from "../Flag";
+import Clue from "./Clue";
+import Frame from "../Frame";
+import GuessLayout from "./GuessLayout";
+import MagneticButton from "../../ui/MagneticButton";
+import TextField from "../../ui/TextField";
+import SmartImage from "../../ui/SmartImage";
 
 export default function GuessPanel({ snapshot }: { snapshot: RoomSnapshot }) {
-  const { feed, submitGuess } = useGame()
-  const [text, setText] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const turn = snapshot.turn!
+  const { feed, submitGuess } = useGame();
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const turn = snapshot.turn!;
 
   async function submit(e: FormEvent) {
-    e.preventDefault()
-    const guess = text.trim()
-    if (!guess) return
-    const res = await submitGuess(guess)
+    e.preventDefault();
+    const guess = text.trim();
+    if (!guess) return;
+    const res = await submitGuess(guess);
     if (res.ok) {
-      setText('')
-      setError(null)
+      setText("");
+      setError(null);
     } else {
-      setError(res.error)
+      setError(res.error);
     }
   }
 
@@ -33,13 +34,22 @@ export default function GuessPanel({ snapshot }: { snapshot: RoomSnapshot }) {
     <GuessLayout
       snapshot={snapshot}
       question={
-        turn.mode === 'WHO' ? 'Who is it?' : turn.mode === 'WHERE' ? 'Where is this flag from?' : 'What is it?'
+        turn.mode === "WHO"
+          ? "Who is it?"
+          : turn.mode === "WHERE"
+            ? "Where is this flag from?"
+            : "What is it?"
       }
       stage={
         <>
           {turn.photoUrl && (
             <Frame>
-              <img src={photoSrc(turn.photoUrl)} alt="Mystery" className="max-h-72 max-w-full rounded" />
+              <SmartImage
+                src={photoSrc(turn.photoUrl)}
+                alt="Mystery"
+                loadingClassName="size-56"
+                imgClassName="max-h-72 max-w-full"
+              />
             </Frame>
           )}
           {turn.flagCode && (
@@ -48,14 +58,19 @@ export default function GuessPanel({ snapshot }: { snapshot: RoomSnapshot }) {
             </Frame>
           )}
           {turn.clue && <Clue text={turn.clue} />}
-          {turn.wordLengths && <Blanks lengths={turn.wordLengths} revealed={turn.revealedLetters ?? {}} />}
+          {turn.wordLengths && (
+            <Blanks
+              lengths={turn.wordLengths}
+              revealed={turn.revealedLetters ?? {}}
+            />
+          )}
         </>
       }
       items={feed.map((e) => ({
         key: e.id,
         playerId: e.playerId,
-        correct: e.kind === 'correct',
-        text: e.kind === 'correct' ? undefined : e.text,
+        correct: e.kind === "correct",
+        text: e.kind === "correct" ? undefined : e.text,
       }))}
       error={error}
     >
@@ -66,10 +81,10 @@ export default function GuessPanel({ snapshot }: { snapshot: RoomSnapshot }) {
           autoComplete="off"
           value={text}
           maxLength={LIMITS.ANSWER_MAX}
-          onChange={(e) => setText(e.target.value.replace(/[^\p{L} ]/gu, ''))}
+          onChange={(e) => setText(e.target.value.replace(/[^\p{L} ]/gu, ""))}
         />
         <MagneticButton disabled={!text.trim()}>Guess</MagneticButton>
       </form>
     </GuessLayout>
-  )
+  );
 }
